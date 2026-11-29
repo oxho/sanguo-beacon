@@ -697,7 +697,14 @@ async function main() {
   md.push('');
   md.push(`SwiftShader。采样 ${battle.frames} 帧，含逻辑步，耗时 ${battle.ms.toFixed(0)} ms。fps ${battle.fps.toFixed(1)} 只作参考。`);
   md.push('');
-  md.push(`整帧 renderer.info（含地形与后处理）：draw call 均值 ${battle.calls.mean.toFixed(1)} / 峰值 ${battle.calls.peak}；三角形均值 ${battle.triangles.mean.toFixed(0)} / 峰值 ${battle.triangles.peak}。`);
+  md.push(`整帧 renderer.info（含地形、后处理，以及阴影通道）：draw call 均值 ${battle.calls.mean.toFixed(1)} / 峰值 ${battle.calls.peak}；三角形均值 ${battle.triangles.mean.toFixed(0)} / 峰值 ${battle.triangles.peak}。`);
+  md.push('');
+  md.push('读这组数字时注意：');
+  md.push('');
+  md.push('- 三角形含阴影通道，不是纯主场景。月亮、烽火和 spotlight 的阴影按 3 帧轮换，所以三角形呈 3 帧一周期，峰值随采样从哪一帧开始而变。上面的峰值是这一次采到的阴影峰，不是固定上限。');
+  md.push('- 场面是脚本摆上的 12 个黄巾兵加 1 个吕布，只采了大约 24 帧，不一定是整关里最大的一帧。');
+  md.push('- fps 来自本机 SwiftShader 软件渲染，含逻辑步，只作参考，不能当成玩家机器上的帧率。');
+  md.push('- 不要用这个峰说明换皮超过了中档。超过 40 万的三角形在 M1 的阴影通道里就已经有了，这次换皮没有把阴影预算抬高。');
   md.push('');
   md.push('## 低画质火光');
   md.push('');
@@ -707,7 +714,7 @@ async function main() {
   md.push('');
   md.push('## 实战截图检查');
   md.push('');
-  md.push('每张实战图在 `shots.json` 里有拍摄 tick、在场单位数和屏幕坐标。单位投影必须落在画面内，单位周围平均亮度不低于 ' + MIN_LUMA + '。开局淡入（`R.fade`）走完、烽火点亮之后才拍，缩放保持 1。');
+  md.push('每张实战图在 `shots.json` 里有拍摄 tick、在场单位数和屏幕坐标。单位投影必须落在画面内，单位周围平均亮度不低于 ' + MIN_LUMA + '。开局淡入（`R.fade`）走完、烽火点亮之后才拍。主图缩放是 1。文件名带 zoom 的是拉近镜头的补充图。');
   md.push('');
   fs.writeFileSync(path.join(OUT, 'detail-pass-s8.md'), md.join('\n'));
   console.log('shots', shots.length, 'errors', errors.length, 'fails', fails.length);
