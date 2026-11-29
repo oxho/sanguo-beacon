@@ -296,5 +296,15 @@
     },
     "same": true
   },
+  "sameSession": {
+    "first": "f720ccbde6fdb5f86e79d373caff0098a8de1d413b6630c9fbbe782ded0dd119",
+    "second": "f720ccbde6fdb5f86e79d373caff0098a8de1d413b6630c9fbbe782ded0dd119",
+    "retryTick": 900,
+    "nextTick": 900,
+    "nextEnabled": true,
+    "retryMatchesFresh": true,
+    "nextMatchesFresh": true,
+    "matchesBaseline": true
+  },
   "ok": true
 }

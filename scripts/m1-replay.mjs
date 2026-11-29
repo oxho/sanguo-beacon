@@ -193,10 +193,94 @@ async function main() {
     };
     await wide.context.close();
     await narrow.context.close();
+    const session = await openGame(browser);
+    const again1 = await play(session.page, 1, {});
+    const again2 = await play(session.page, 1, {});
+    again1.hash = sha(again1.digest);
+    again2.hash = sha(again2.digest);
+    const buttonDrive = await session.page.evaluate(async () => {
+      const lcgDrive = (until) => {
+        let seed = 0xA13F00D1;
+        const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        let frames = 0;
+        while (!__cw.G.finished && __cw.G.logicTick < until && frames < 200000) {
+          const u = lcg() / 4294967296;
+          let dt;
+          if (u < 0.08) dt = 0.1;
+          else if (u < 0.28) dt = 1 / 30;
+          else if (u < 0.62) dt = 1 / 60;
+          else if (u < 0.88) dt = 1 / 120;
+          else dt = 1 / 90 + (u - 0.88) * (1 / 40);
+          __cw.frameStep(dt, 1);
+          frames++;
+        }
+        return { digest: __cw.combatDigest(), tick: __cw.G.logicTick, frames, finished: !!__cw.G.finished };
+      };
+      document.getElementById('btn-retry').click();
+      const retry = lcgDrive(900);
+      while (!__cw.G.finished && __cw.G.logicTick < 20000) __cw.runTicks(40);
+      const nextBtn = document.getElementById('btn-next');
+      const nextEnabled = nextBtn instanceof HTMLButtonElement && !nextBtn.disabled;
+      if (nextEnabled) nextBtn.click();
+      const next = nextEnabled ? lcgDrive(900) : null;
+      return { retry, next, nextEnabled, phase: __cw.G.phase };
+    });
+    const freshRetryPage = await openGame(browser);
+    const freshRetry = await freshRetryPage.page.evaluate(async () => {
+      __cw.startLevel(1);
+      let seed = 0xA13F00D1;
+      const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      let frames = 0;
+      while (!__cw.G.finished && __cw.G.logicTick < 900 && frames < 200000) {
+        const u = lcg() / 4294967296;
+        let dt;
+        if (u < 0.08) dt = 0.1;
+        else if (u < 0.28) dt = 1 / 30;
+        else if (u < 0.62) dt = 1 / 60;
+        else if (u < 0.88) dt = 1 / 120;
+        else dt = 1 / 90 + (u - 0.88) * (1 / 40);
+        __cw.frameStep(dt, 1);
+        frames++;
+      }
+      return { digest: __cw.combatDigest(), tick: __cw.G.logicTick };
+    });
+    const freshNextPage = await openGame(browser);
+    const freshNext = await freshNextPage.page.evaluate(async () => {
+      __cw.startLevel(2);
+      let seed = 0xA13F00D1;
+      const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      let frames = 0;
+      while (!__cw.G.finished && __cw.G.logicTick < 900 && frames < 200000) {
+        const u = lcg() / 4294967296;
+        let dt;
+        if (u < 0.08) dt = 0.1;
+        else if (u < 0.28) dt = 1 / 30;
+        else if (u < 0.62) dt = 1 / 60;
+        else if (u < 0.88) dt = 1 / 120;
+        else dt = 1 / 90 + (u - 0.88) * (1 / 40);
+        __cw.frameStep(dt, 1);
+        frames++;
+      }
+      return { digest: __cw.combatDigest(), tick: __cw.G.logicTick };
+    });
+    report.sameSession = {
+      first: again1.hash,
+      second: again2.hash,
+      retryTick: buttonDrive.retry.tick,
+      nextTick: buttonDrive.next && buttonDrive.next.tick,
+      nextEnabled: buttonDrive.nextEnabled,
+      retryMatchesFresh: buttonDrive.retry.digest === freshRetry.digest,
+      nextMatchesFresh: !!(buttonDrive.next && buttonDrive.next.digest === freshNext.digest),
+      matchesBaseline: again1.hash === EXPECTED[1] && again2.hash === EXPECTED[1],
+    };
+    console.log('same session', report.sameSession);
+    await session.context.close();
+    await freshRetryPage.context.close();
+    await freshNextPage.context.close();
   } finally {
     await browser.close();
   }
-  const ok = [1, 2, 3].every(id => {
+  const ok = report.sameSession && report.sameSession.matchesBaseline && report.sameSession.retryMatchesFresh && report.sameSession.nextMatchesFresh && report.sameSession.nextEnabled && [1, 2, 3].every(id => {
     const L = report.levels[id];
     return L.sameRepeats && L.sameSpeed && L.opsOk && L.fxOk && L.seedDiffers && L.starsOk && L.matchesBaseline && L.result;
   }) && report.viewport.same;

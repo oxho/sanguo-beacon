@@ -232,9 +232,13 @@ function frameStep(rawSeconds, speed) {
   if (speed) G.speed = prevSpeed;
   return { tick: G.logicTick, alpha, frameDt };
 }
-let _last = 0, _fpsAcc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12;
+let _last = 0, _fpsAcc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12, _ctxClearAt = 0, _ctxCleared = false;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (!_ctxCleared && !G.contextLost && _ctxClearAt && performance.now() > _ctxClearAt) {
+    _ctxCleared = true;
+    clearCtxRec();
+  }
   if (G.contextLost) return;
   const raw = _last ? (now - _last) / 1000 : LOGIC_DT;
   _last = now;
@@ -258,16 +262,51 @@ function frame(now) {
   }
 }
 
+const CTX_KEY = 'sanguo-beacon.ctxloss';
+const CTX_NAME = 'sanguo-beacon.ctxloss:';
+function readCtxRec() {
+  try {
+    const raw = sessionStorage.getItem(CTX_KEY);
+    if (raw) {
+      const rec = JSON.parse(raw);
+      if (rec && typeof rec.n === 'number') return rec;
+    }
+  } catch (err) { /* storage blocked; fall through to window.name */ }
+  try {
+    const name = String(window.name || '');
+    if (name.indexOf(CTX_NAME) === 0) {
+      const parts = name.slice(CTX_NAME.length).split(':');
+      const n = parseInt(parts[0], 10);
+      const t = parseInt(parts[1], 10);
+      if (n === n) return { n: n, t: t === t ? t : 0 };
+    }
+  } catch (err) { /* ignore */ }
+  return { n: 0, t: 0 };
+}
+function writeCtxRec(rec) {
+  let storage = false;
+  let name = false;
+  try { sessionStorage.setItem(CTX_KEY, JSON.stringify({ n: rec.n, t: rec.t })); storage = true; } catch (err) { storage = false; }
+  try {
+    window.name = CTX_NAME + rec.n + ':' + rec.t;
+    name = String(window.name || '').indexOf(CTX_NAME) === 0;
+  } catch (err) { name = false; }
+  return { storage: storage, name: name };
+}
+function clearCtxRec() {
+  try { sessionStorage.removeItem(CTX_KEY); } catch (err) { /* storage blocked */ }
+  try { if (String(window.name || '').indexOf(CTX_NAME) === 0) window.name = ''; } catch (err) { /* ignore */ }
+}
 function noteContextLoss() {
-  const KEY = 'sanguo-beacon.ctxloss';
-  let rec = { n: 0, t: 0 };
-  try { const raw = sessionStorage.getItem(KEY); if (raw) rec = JSON.parse(raw); } catch (err) { rec = { n: 0, t: 0 }; }
+  let rec = readCtxRec();
   const now = Date.now();
   if (!rec || typeof rec.n !== 'number' || now - (rec.t || 0) > 60000) rec = { n: 0, t: now };
   rec.n += 1; rec.t = now;
-  try { sessionStorage.setItem(KEY, JSON.stringify({ n: rec.n, t: rec.t })); } catch (err) { /* the in-page limit still applies */ }
+  const saved = writeCtxRec(rec);
+  if (!saved.storage && !saved.name) return 2;
   return rec.n;
 }
+function resetLogicClock() { _logicAcc = 0; G.renderAlpha = null; }
 function boot() {
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !HASH.noscale) R.quality = .85;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FX.shakeK = .25;
@@ -311,6 +350,7 @@ function boot() {
     tick(dt, render) { R.frameDt = LOGIC_DT; runLogicTick(); R.fade = 1; if (render && G.B) { present(LOGIC_DT); applyCamera(); renderFrame(); UI.draw(); } },
   };
   initShell();
+  _ctxClearAt = performance.now() + 1500;
   const resume = takeResumeFlag();
   const ld = document.getElementById('load'); if (ld) ld.remove();
   if (resume && resume.reason === 'contextlost') showLevelSelect(resume.level, '上次战斗已中断，可从头再打');

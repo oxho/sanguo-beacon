@@ -64,7 +64,12 @@ async function main() {
       await page.screenshot({ path: file });
       const ignored = opened.errors.filter(e => /context lost/i.test(e));
       const unexpected = opened.errors.filter(e => !/context lost/i.test(e));
-      report[size.name] = { before, mid, after, unexpected, ignored, shot: { name: 'context-' + size.name + '.png', ...fileHash(file) } };
+      await page.waitForTimeout(1800);
+      const cleared = await page.evaluate(() => ({
+        storage: sessionStorage.getItem('sanguo-beacon.ctxloss'),
+        name: window.name,
+      }));
+      report[size.name] = { before, mid, after, unexpected, ignored, cleared, shot: { name: 'context-' + size.name + '.png', ...fileHash(file) } };
       await opened.context.close();
     }
     const looped = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -94,6 +99,46 @@ async function main() {
     }, loads);
     report.limit.loads = loads;
     await looped.close();
+
+    const blocked = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    let blockedLoads = 0;
+    await blocked.addInitScript(() => {
+      const deny = () => { throw new DOMException('disabled', 'SecurityError'); };
+      const ss = window.sessionStorage;
+      ss.getItem = deny;
+      ss.setItem = deny;
+      ss.removeItem = deny;
+      ss.clear = deny;
+      ss.key = deny;
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, opts) {
+        const gl = orig.call(this, type, opts);
+        if (gl && /webgl/.test(String(type)) && !this.__loseHook) {
+          this.__loseHook = 1;
+          setTimeout(() => { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }, 800);
+        }
+        return gl;
+      };
+    });
+    const blockedPage = await blocked.newPage();
+    blockedPage.on('load', () => { blockedLoads += 1; });
+    await blockedPage.goto(pathToFileURL(DIST).href);
+    await blockedPage.waitForFunction(() => {
+      const btn = document.getElementById('btn-context-retry');
+      return !!(btn && !btn.hidden && (btn.textContent || '').includes('点此重试'));
+    }, null, { timeout: 20000 });
+    await blockedPage.waitForTimeout(2500);
+    report.storageBlocked = await blockedPage.evaluate((n) => {
+      const btn = document.getElementById('btn-context-retry');
+      return {
+        loads: n,
+        text: btn ? btn.textContent : '',
+        hidden: btn ? btn.hidden : true,
+        name: window.name,
+      };
+    }, blockedLoads);
+    report.storageBlocked.loads = blockedLoads;
+    await blocked.close();
   } finally {
     await browser.close();
   }
@@ -109,7 +154,11 @@ async function main() {
       && row.after.unlocked === 2
       && row.after.resumeLeft === null
       && row.unexpected.length === 0;
-  }) && report.limit && report.limit.loads === 2 && report.limit.hidden === false && String(report.limit.text).includes('点此重试');
+  }) && ['1280x800', '390x844'].every(name => report[name].cleared && report[name].cleared.storage == null && String(report[name].cleared.name || '').indexOf('sanguo-beacon.ctxloss:') !== 0)
+    && report.limit && report.limit.loads === 2 && report.limit.hidden === false && String(report.limit.text).includes('点此重试')
+    && report.storageBlocked && report.storageBlocked.loads === 2 && report.storageBlocked.hidden === false
+    && String(report.storageBlocked.text).includes('点此重试')
+    && String(report.storageBlocked.name || '').indexOf('sanguo-beacon.ctxloss:2') === 0;
   report.ok = ok;
   writeJson('context.json', report);
   console.log(JSON.stringify(report, null, 2).slice(0, 2500));

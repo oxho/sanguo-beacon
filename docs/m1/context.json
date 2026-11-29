@@ -26,6 +26,10 @@
     },
     "unexpected": [],
     "ignored": [],
+    "cleared": {
+      "storage": null,
+      "name": ""
+    },
     "shot": {
       "name": "context-1280x800.png",
       "bytes": 28600,
@@ -58,6 +62,10 @@
     },
     "unexpected": [],
     "ignored": [],
+    "cleared": {
+      "storage": null,
+      "name": ""
+    },
     "shot": {
       "name": "context-390x844.png",
       "bytes": 24904,
@@ -68,6 +76,12 @@
     "loads": 2,
     "text": "点此重试",
     "hidden": false
+  },
+  "storageBlocked": {
+    "loads": 2,
+    "text": "点此重试",
+    "hidden": false,
+    "name": "sanguo-beacon.ctxloss:2:1795967897671"
   },
   "ok": true
 }
