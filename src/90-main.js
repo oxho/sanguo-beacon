@@ -186,6 +186,7 @@ function present(frameDt) {
     if (rnd() < vis * 16) { const tau = rr(.05, .5), o = f.ext + f.v0 * tau, sd = rr(-.9, .9) * f.w; fxPart(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.8, 1.6) + rr(-.3, .3), rr(-1, .6) - 9 * tau, f.oz * rr(.8, 1.6) + rr(-.3, .3), rr(.5, .9), rr(.04, .065), .3, .42, .62, { grav: 9, drag: .2 }); }
   }
   updateFX(vis, G.t);
+  if (live) drawCrewAndArrows();
   updateDebris(vis, FX.groundAt, d => { UI.coinFrom(d.p.x, d.p.y, d.p.z, d.value || 0); fxTimed(5, d.p.x, d.p.y, d.p.z, .5, .5, 2.4, 1.8, .6, .8, .12); });
   updateCamera(vis);
   updateLights(vis, G.t, CAM.x, CAM.z);
@@ -196,7 +197,6 @@ function present(frameDt) {
   updateTorchLights(vis, _torch, CAM.x, CAM.z);
   collectMistLights();
     if (live) {
-      for (const a of G.arrows) { const P = pose3(a); KIT.arrow.put(arrowMatrix(P.x, P.y, P.z, a.dx || 0, a.dy || 0, a.dz || 1), 0, null); }
       for (const s of G.shells) { const P = pose3(s); _tm.compose(_tv.set(P.x, P.y, P.z), _tq.setFromAxisAngle(_tz, (s.t || 0) * 9), _ts.set(1, 1, 1)); KIT.shell.put(_tm, 0, null); }
       const al = G.renderAlpha;
       if (al != null) for (const t of G.towers) if (t.carriage && t.pyaw !== undefined && t.gunYaw !== undefined) t.carriage.rotation.y = t.pyaw + angDiff(t.pyaw, t.gunYaw) * al - t.yaw;
@@ -240,7 +240,14 @@ function frame(now) {
   _last = now;
   if (G.mode === 'battle' && G.B) {
     frameStep(raw);
-    applyCamera(); renderFrame(); UI.draw();
+    if (G.contextLost) return;
+    applyCamera();
+    try { renderFrame(); } catch (err) {
+      let lost = !!G.contextLost;
+      try { const gl = R.renderer.getContext(); lost = lost || !!(gl && gl.isContextLost && gl.isContextLost()); } catch (e2) { lost = true; }
+      if (!lost) throw err;
+    }
+    if (!G.contextLost) UI.draw();
   }
   if (document.hidden || raw > .25) { _fpsAcc = 0; _frames = 0; return; }
   _fpsAcc += raw; _frames++;
@@ -304,10 +311,52 @@ function boot() {
     const outcome = G.result ? G.result.result : '';
     return [G.logicTick, G.phase, G.k, G.gold, G.lives, G.leaks, waves, stars, outcome].join('|');
   }
+  function meshTris(mesh) {
+    const g = mesh && mesh.geometry; if (!g) return 0;
+    return g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0);
+  }
+  function skinUnit(kit, weapon) {
+    const slots = [['pelvis', 1], ['torso', 1], ['head', 1], ['uArm', 2], ['lArm', 2], ['uLeg', 2], ['lLeg', 2]];
+    let triangles = 0; const parts = [];
+    for (const [name, n] of slots) { const t = meshTris(kit[name].mesh); triangles += t * n; parts.push({ name, tris: t, n }); }
+    const w = weapon ? meshTris(weapon.mesh) : 0; triangles += w; if (weapon) parts.push({ name: 'weapon', tris: w, n: 1 });
+    return { triangles, drawCalls: slots.length + (weapon ? 1 : 0), parts };
+  }
+  function skinStats() {
+    const tower = lvl => {
+      const bp = blueprint('archer', lvl); let triangles = 0;
+      for (const p of bp.pieces) triangles += p.soup.verts / 3;
+      return { lvl, triangles, pieces: bp.pieces.length, drawCalls: 1 };
+    };
+    return {
+      huangjin: skinUnit(KIT.hj, KIT.item.dao), skel: skinUnit(KIT.skel, KIT.item.sword),
+      lvbu: skinUnit(KIT.lvbu, KIT.item.ji), giant: skinUnit(KIT.giant, KIT.item.greatsword),
+      archer: skinUnit(KIT.foot, KIT.item.bow), towers: [0, 1, 2].map(tower),
+    };
+  }
+  function skinCrowd(which) {
+    const kit = which === 'skel' ? KIT.skel : KIT.hj;
+    const weapon = which === 'skel' ? KIT.item.sword : KIT.item.dao;
+    const spec = SPEC.skel;
+    beginParts();
+    for (let i = 0; i < 30; i++) rigHuman(kit, spec, { x: i * .4, y: -80, z: 0, yaw: 0, scale: 1, ph: i * .4, mv: 1, atk: -1, flash: 0, weapon });
+    endParts();
+    const keys = ['pelvis', 'torso', 'head', 'uArm', 'lArm', 'uLeg', 'lLeg'];
+    let drawCalls = 0, triangles = 0;
+    for (const key of keys) { const m = kit[key].mesh; if (m.visible && m.count > 0) { drawCalls++; triangles += meshTris(m) * m.count; } }
+    const w = weapon.mesh; if (w.visible && w.count > 0) { drawCalls++; triangles += meshTris(w) * w.count; }
+    beginParts(); endParts();
+    return { n: 30, drawCalls, triangles };
+  }
+  function setTier(name) {
+    if (name === 'low') { R.lite = 1; R.quality = .55; if (LT.moon) LT.moon.castShadow = false; resizeRenderer(); }
+    return { lite: R.lite, quality: R.quality };
+  }
   window.__cw = {
     G, R, CAM, UI, LT, FX, AI, PX, MON, step, simTick, present, setPhase, spawnMonster, hitMonster, MAT, LOGIC_DT, resizeRenderer,
     runLogicTick, runTicks, simulate, frameStep, combatDigest, starsFor, startLevel: startCampaignLevel, loadProgress, saveProgress,
-    queuePlayerOp, exportReplay,
+    queuePlayerOp, exportReplay, skinStats, skinCrowd, setTier,
+    paint() { if (!G.B) return null; G.renderAlpha = sat(_logicAcc / LOGIC_DT); present(LOGIC_DT); G.renderAlpha = null; applyCamera(); renderFrame(); UI.draw(); const i = R.renderer.info.render; return { calls: i.calls, triangles: i.triangles }; },
     tick(dt, render) { R.frameDt = LOGIC_DT; runLogicTick(); R.fade = 1; if (render && G.B) { present(LOGIC_DT); applyCamera(); renderFrame(); UI.draw(); } },
   };
   initShell();

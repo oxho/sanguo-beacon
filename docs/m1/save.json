@@ -2,13 +2,13 @@
   "shots": [
     {
       "name": "settle-win-1280x800.png",
-      "bytes": 879170,
-      "sha256": "b64f59fdc28fe557b74e11f4eaafbaa01f836257463c197566a9ac33edf35414"
+      "bytes": 849974,
+      "sha256": "a1c1111d2396db26a219b6db00a9c2192a2be4a144f208f6ee773fdb157a4ab2"
     },
     {
       "name": "settle-lose-390x844.png",
-      "bytes": 220143,
-      "sha256": "c3cb6f0fe4781a2d7f77acb8065ef368ad5bde94891da2ee5dd881f9e151cf58"
+      "bytes": 232874,
+      "sha256": "f89b6ff8c47c4f1203fc05ae0e3d95a03f7b42db9cb653a4f667d3701c22b6e9"
     }
   ],
   "slots": {
@@ -29,7 +29,7 @@
     },
     "shell": true,
     "title": "胜利",
-    "raw": "{\"v\":1,\"seq\":1,\"stars\":{\"1\":2,\"2\":0,\"3\":0},\"unlocked\":2,\"muted\":false,\"lastPlayedLevel\":1,\"savedAt\":1795965297044,\"sum\":\"bbab2d00\"}",
+    "raw": "{\"v\":1,\"seq\":1,\"stars\":{\"1\":2,\"2\":0,\"3\":0},\"unlocked\":2,\"muted\":false,\"lastPlayedLevel\":1,\"savedAt\":1795965842545,\"sum\":\"7d8711e2\"}",
     "keys": [
       "lastPlayedLevel",
       "muted",

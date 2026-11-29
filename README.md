@@ -36,6 +36,16 @@ npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 
 关卡模式的逻辑固定 30 Hz。1×/2×/3× 只是每个显示帧多跑几次 1/30 秒。Boss 阵亡后的 slowmo 只放慢镜头和特效时钟，不缩放逻辑步长。战斗随机数是 `rndB`/`rrB`，特效随机数是默认的 `rnd`/`rr`。每关开局按关卡种子重置。
 
+## 换皮试点（M2）
+
+只换了黄巾兵（原骷髅步兵）、箭楼 Lv1–Lv3、第 1 关步战吕布（沿用原作骨巨人的战斗数值）。建模仍是程序化网格，没有 glTF，也没有贴图文件。战斗 HUD 用系统字体画中文。战斗随机数和关卡哈希应与 M1 一致。
+
+```bash
+node scripts/m2-capture.mjs
+```
+
+测量表在 `docs/m2/detail-pass-s8.md`。截图脚本会把 JPEG 写到 `docs/m2/shots/`，这些图不进仓库，只把哈希留在 `docs/m2/measure.json`。
+
 ## 核对
 
 ```bash
