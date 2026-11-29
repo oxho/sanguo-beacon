@@ -70,7 +70,7 @@ async function main() {
     report.win = saved;
     report.shots.push(await shot(win.page, 'settle-win-1280x800.png'));
     await win.page.reload({ waitUntil: 'load' });
-    await win.page.waitForFunction(() => document.getElementById('btn-start'));
+    await win.page.waitForFunction(() => window.__cw && document.getElementById('btn-start'));
     report.afterRefresh = await win.page.evaluate(() => {
       const p = __cw.loadProgress();
       return { stars: p.stars, unlocked: p.unlocked, onTitle: !document.getElementById('shell-title').hidden };
