@@ -353,12 +353,27 @@ const UI = (() => {
     sq('zin', xr, zb, () => camZoomBy(1.5), '放大', glyph('+', cur < 2.99 ? COLR.tx : '#5a5448'), false); xr -= zb + g3;
     sq('zout', xr, zb, () => camZoomBy(1 / 1.5), '缩小', glyph('-', cur > camZoomMin() + .01 ? COLR.tx : '#5a5448'), false);
     let yUp = yB - g3;
+    U.titleRect = null;
     if (CAM.man && play) {
       const lbl = '跟随战况', w = tw(lbl) + pad * 2, fits = xr - g3 - w >= xl, xf2 = fits ? xr - g3 - w : Wr - w - 5 * s, yf = fits ? yB + Math.round((zb - hB) / 2) : yB - g3 - hB, hotF = over(xf2, yf, w, Math.max(hB, Math.round(44 * dpr)));
       plate(xf2, yf, w, hB, hotF ? { bd: COLR.bdHi, bg: COLR.bg2 } : { bd: '#8a6a3a' }); text(lbl, xf2 + pad, yf + pad - s, COLR.tx);
       U.followRect = { id: 'follow', x: xf2, y: yf, w, h: hB, hot: hotF, fn: () => { camReset(); sfx('uiClick', CAM.x, CAM.z, .6); }, hud: true }; U.hud.push(U.followRect); if (hotF) U.hudHot = true; if (!fits) yUp = yf - g3;
     } else U.followRect = null;
     if (tipB && !tch) { const w = tw(tipB.tip) + pad * 2, x = clamp(Math.round(tipB.x - w / 2), 4 * s + iL, Wr - w - 4 * s); plate(x, yB - g3 - hB, w, hB, { bd: COLR.bdHi }); text(tipB.tip, x + pad, yB - g3 - hB + pad - s, COLR.tx); yUp = Math.min(yUp, yB - g3 - hB - g3); }
+    if (U.titleT < 2.5 && !U.menu && !settle) {
+      const a = sat(Math.min((U.titleT - .35) * 2.2, (2.5 - U.titleT) * 2.4));
+      if (a > .02) {
+        const placeName = (G.campaign && G.campaign.name) || '', t1 = '三国烽火', t2 = placeName ? [placeName] : [], px1 = Math.max(22, Math.round(s * 11));
+        let twW = tw(t1, px1); for (const l of t2) twW = Math.max(twW, tw(l)); twW += pad * 4;
+        const th = px1 + LH * t2.length + pad * 2 + 2 * s, yy = yUp - th, topLimit = y0 + topH + 8 * s;
+        if (yy >= topLimit) {
+          const xx = Math.round(W / 2 - twW / 2);
+          c.globalAlpha = a; plate(xx, yy, twW, th); text(t1, W / 2, yy + pad, '#ffd9a8', { align: 'c', px: px1 }); t2.forEach((l, k) => text(l, W / 2, yy + pad + px1 + s + k * LH, COLR.tx, { align: 'c' })); c.globalAlpha = 1;
+          U.titleRect = { x: xx, y: yy, w: twW, h: th };
+          yUp = yy - g3;
+        }
+      }
+    }
     const wrap = (str, maxW) => { const out = []; let cur2 = ''; for (const wd of str.split(' ')) { const t = cur2 ? cur2 + ' ' + wd : wd; if (cur2 && tw(t) > maxW) { out.push(cur2); cur2 = wd; } else cur2 = t; } if (cur2) out.push(cur2); return out; };
     const boxW = Wr - iL - 10 * s;
     if (G.paused && !G.finished) { const t1 = '暂停', pxp = Math.max(16, s * 8), w = tw(t1, pxp) + pad * 4, h = pxp + pad * 2; plate(Math.round(W / 2 - w / 2), yUp - h, w, h, { bd: COLR.bdHi }); text(t1, W / 2, yUp - h + pad, COLR.amber, { align: 'c', px: pxp }); yUp -= h + g3; }
@@ -438,14 +453,6 @@ const UI = (() => {
     if (hot !== U.hotBtn && hot) sfx('uiHover', CAM.x, CAM.z, .5);
     U.hotBtn = hot;
     if (U.armed && mouse && G.phase === 'play') { const l = TOWER[U.armed].name + '：点塔位', w = tw(l) + pad * 2; const xx = clamp(U.mx + 10 * s, 2 * s, W - w - 2 * s), yy = clamp(U.my + 10 * s, 2 * s, H - LH - pad * 2); plate(xx, yy, w, LH + pad * 2 - s, { bd: COLR.bdHi }); text(l, xx + pad, yy + pad - s, COLR.tx); }
-    if (U.titleT < 7 && !U.menu && !(G.finished || G.phase === 'result')) {
-      const a = sat(Math.min((U.titleT - .4) * 1.5, (6.6 - U.titleT) * 1.2));
-      if (a > 0) {
-        const place = (G.campaign && G.campaign.name) || '', t1 = '三国烽火', t2 = place ? [place] : [], px1 = Math.max(22, Math.round(s * 11));
-        let w = tw(t1, px1); for (const l of t2) w = Math.max(w, tw(l)); w += pad * 4; const h = px1 + LH * t2.length + pad * 2 + 2 * s, yy = Hb - h - 12 * s - zb;
-        c.globalAlpha = a; plate(Math.round(W / 2 - w / 2), yy, w, h); text(t1, W / 2, yy + pad, '#ffd9a8', { align: 'c', px: px1 }); t2.forEach((l, k) => text(l, W / 2, yy + pad + px1 + s + k * LH, COLR.tx, { align: 'c' })); c.globalAlpha = 1;
-      }
-    }
     if (HASH.fps) { text(R.fpsText || '', 6 * s + iL, Hb - 30 * s, COLR.ok, { outline: COLR.dark }); }
   }
   U.init = initUI; U.update = update; U.draw = draw;

@@ -44,7 +44,7 @@ function resetLevelState() {
   G.seen = {};
   if (G.hbars) G.hbars.length = 0;
   G.renderAlpha = null;
-  if (UI) { UI.msg = null; if (UI.tips) UI.tips.length = 0; }
+  if (UI) { UI.msg = null; if (UI.tips) UI.tips.length = 0; UI.titleT = 0; UI.titleRect = null; }
   resetLogicClock();
 }
 
