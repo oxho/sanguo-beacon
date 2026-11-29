@@ -198,79 +198,48 @@ async function main() {
     const again2 = await play(session.page, 1, {});
     again1.hash = sha(again1.digest);
     again2.hash = sha(again2.digest);
-    const buttonDrive = await session.page.evaluate(async () => {
-      const lcgDrive = (until) => {
-        let seed = 0xA13F00D1;
-        const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        let frames = 0;
-        while (!__cw.G.finished && __cw.G.logicTick < until && frames < 200000) {
-          const u = lcg() / 4294967296;
-          let dt;
-          if (u < 0.08) dt = 0.1;
-          else if (u < 0.28) dt = 1 / 30;
-          else if (u < 0.62) dt = 1 / 60;
-          else if (u < 0.88) dt = 1 / 120;
-          else dt = 1 / 90 + (u - 0.88) * (1 / 40);
-          __cw.frameStep(dt, 1);
-          frames++;
-        }
-        return { digest: __cw.combatDigest(), tick: __cw.G.logicTick, frames, finished: !!__cw.G.finished };
-      };
+    const fullDrive = `async (id) => {
+      if (id) __cw.startLevel(id);
+      let seed = 0xA13F00D1;
+      const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      let frames = 0;
+      while (!__cw.G.finished && __cw.G.logicTick < 40000 && frames < 500000) {
+        const u = lcg() / 4294967296;
+        let dt;
+        if (u < 0.08) dt = 0.1;
+        else if (u < 0.28) dt = 1 / 30;
+        else if (u < 0.62) dt = 1 / 60;
+        else if (u < 0.88) dt = 1 / 120;
+        else dt = 1 / 90 + (u - 0.88) * (1 / 40);
+        __cw.frameStep(dt, 1);
+        frames++;
+      }
+      return { digest: __cw.combatDigest(), tick: __cw.G.logicTick, frames, finished: !!__cw.G.finished };
+    }`;
+    const buttonDrive = await session.page.evaluate(async (src) => {
+      const drive = eval('(' + src + ')');
       document.getElementById('btn-retry').click();
-      const retry = lcgDrive(900);
-      while (!__cw.G.finished && __cw.G.logicTick < 20000) __cw.runTicks(40);
+      const retry = await drive(0);
       const nextBtn = document.getElementById('btn-next');
-      const nextEnabled = nextBtn instanceof HTMLButtonElement && !nextBtn.disabled;
+      const nextEnabled = nextBtn instanceof HTMLButtonElement && !nextBtn.disabled && retry.finished;
       if (nextEnabled) nextBtn.click();
-      const next = nextEnabled ? lcgDrive(900) : null;
-      return { retry, next, nextEnabled, phase: __cw.G.phase };
-    });
+      const next = nextEnabled ? await drive(0) : null;
+      return { retry, next, nextEnabled };
+    }, fullDrive);
     const freshRetryPage = await openGame(browser);
-    const freshRetry = await freshRetryPage.page.evaluate(async () => {
-      __cw.startLevel(1);
-      let seed = 0xA13F00D1;
-      const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      let frames = 0;
-      while (!__cw.G.finished && __cw.G.logicTick < 900 && frames < 200000) {
-        const u = lcg() / 4294967296;
-        let dt;
-        if (u < 0.08) dt = 0.1;
-        else if (u < 0.28) dt = 1 / 30;
-        else if (u < 0.62) dt = 1 / 60;
-        else if (u < 0.88) dt = 1 / 120;
-        else dt = 1 / 90 + (u - 0.88) * (1 / 40);
-        __cw.frameStep(dt, 1);
-        frames++;
-      }
-      return { digest: __cw.combatDigest(), tick: __cw.G.logicTick };
-    });
+    const freshRetry = await freshRetryPage.page.evaluate(async (src) => eval('(' + src + ')')(1), fullDrive);
     const freshNextPage = await openGame(browser);
-    const freshNext = await freshNextPage.page.evaluate(async () => {
-      __cw.startLevel(2);
-      let seed = 0xA13F00D1;
-      const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      let frames = 0;
-      while (!__cw.G.finished && __cw.G.logicTick < 900 && frames < 200000) {
-        const u = lcg() / 4294967296;
-        let dt;
-        if (u < 0.08) dt = 0.1;
-        else if (u < 0.28) dt = 1 / 30;
-        else if (u < 0.62) dt = 1 / 60;
-        else if (u < 0.88) dt = 1 / 120;
-        else dt = 1 / 90 + (u - 0.88) * (1 / 40);
-        __cw.frameStep(dt, 1);
-        frames++;
-      }
-      return { digest: __cw.combatDigest(), tick: __cw.G.logicTick };
-    });
+    const freshNext = await freshNextPage.page.evaluate(async (src) => eval('(' + src + ')')(2), fullDrive);
     report.sameSession = {
       first: again1.hash,
       second: again2.hash,
       retryTick: buttonDrive.retry.tick,
       nextTick: buttonDrive.next && buttonDrive.next.tick,
+      retryFinished: buttonDrive.retry.finished,
+      nextFinished: !!(buttonDrive.next && buttonDrive.next.finished),
       nextEnabled: buttonDrive.nextEnabled,
-      retryMatchesFresh: buttonDrive.retry.digest === freshRetry.digest,
-      nextMatchesFresh: !!(buttonDrive.next && buttonDrive.next.digest === freshNext.digest),
+      retryMatchesFresh: buttonDrive.retry.finished && buttonDrive.retry.digest === freshRetry.digest && buttonDrive.retry.tick === freshRetry.tick,
+      nextMatchesFresh: !!(buttonDrive.next && buttonDrive.next.finished && buttonDrive.next.digest === freshNext.digest && buttonDrive.next.tick === freshNext.tick),
       matchesBaseline: again1.hash === EXPECTED[1] && again2.hash === EXPECTED[1],
     };
     console.log('same session', report.sameSession);

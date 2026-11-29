@@ -26,9 +26,9 @@
     },
     "unexpected": [],
     "ignored": [],
-    "cleared": {
-      "storage": null,
-      "name": ""
+    "kept": {
+      "storage": "{\"n\":1,\"t\":1795972365884}",
+      "name": "sanguo-beacon.ctxloss:1:1795972365884"
     },
     "shot": {
       "name": "context-1280x800.png",
@@ -62,9 +62,9 @@
     },
     "unexpected": [],
     "ignored": [],
-    "cleared": {
-      "storage": null,
-      "name": ""
+    "kept": {
+      "storage": "{\"n\":1,\"t\":1795972371887}",
+      "name": "sanguo-beacon.ctxloss:1:1795972371887"
     },
     "shot": {
       "name": "context-390x844.png",
@@ -81,7 +81,45 @@
     "loads": 2,
     "text": "点此重试",
     "hidden": false,
-    "name": "sanguo-beacon.ctxloss:2:1795967897671"
+    "name": "sanguo-beacon.ctxloss:2:1795972380573"
+  },
+  "lateLoss": {
+    "loads": 2,
+    "text": "点此重试",
+    "hidden": false,
+    "name": "preset-tabsanguo-beacon.ctxloss:2:1795972388322",
+    "loadsAtButton": 2,
+    "elapsedMs": 30024,
+    "trimErrors": [],
+    "label": "storage"
+  },
+  "lateLossBlocked": {
+    "loads": 2,
+    "text": "点此重试",
+    "hidden": false,
+    "name": "preset-tabsanguo-beacon.ctxloss:2:1795972418407",
+    "loadsAtButton": 2,
+    "elapsedMs": 30016,
+    "trimErrors": [],
+    "label": "no-sessionStorage"
+  },
+  "neitherStored": {
+    "loads": 1,
+    "text": "点此重试",
+    "hidden": false,
+    "elapsedMs": 10619
+  },
+  "stable": {
+    "loads": 3,
+    "beforeClear": "{\"n\":1,\"t\":1795972454234}",
+    "afterClear": {
+      "storage": null,
+      "name": ""
+    },
+    "retry": {
+      "hidden": true,
+      "text": "点此重试"
+    }
   },
   "ok": true
 }

@@ -249,14 +249,10 @@ function frame(now) {
   _last = now;
   if (G.mode === 'battle' && G.B) {
     frameStep(raw);
-    if (G.contextLost) return;
+    if (glContextLost()) return;
     applyCamera();
-    try { renderFrame(); } catch (err) {
-      let lost = !!G.contextLost;
-      try { const gl = R.renderer.getContext(); lost = lost || !!(gl && gl.isContextLost && gl.isContextLost()); } catch (e2) { lost = true; }
-      if (!lost) throw err;
-    }
-    if (!G.contextLost) UI.draw();
+    try { renderFrame(); } catch (err) { if (!glContextLost()) throw err; }
+    if (!glContextLost()) UI.draw();
   }
   if (document.hidden || raw > .25) { _fpsAcc = 0; _frames = 0; return; }
   _fpsAcc += raw; _frames++;
@@ -276,6 +272,15 @@ function frame(now) {
 
 const CTX_KEY = 'sanguo-beacon.ctxloss';
 const CTX_NAME = 'sanguo-beacon.ctxloss:';
+function splitWindowName(name) {
+  const s = String(name || '');
+  const i = s.indexOf(CTX_NAME);
+  if (i < 0) return { base: s, rec: null };
+  const parts = s.slice(i + CTX_NAME.length).split(':');
+  const n = parseInt(parts[0], 10);
+  const t = parseInt(parts[1], 10);
+  return { base: s.slice(0, i), rec: n === n ? { n: n, t: t === t ? t : 0 } : null };
+}
 function readCtxRec() {
   try {
     const raw = sessionStorage.getItem(CTX_KEY);
@@ -285,13 +290,8 @@ function readCtxRec() {
     }
   } catch (err) { /* storage blocked; fall through to window.name */ }
   try {
-    const name = String(window.name || '');
-    if (name.indexOf(CTX_NAME) === 0) {
-      const parts = name.slice(CTX_NAME.length).split(':');
-      const n = parseInt(parts[0], 10);
-      const t = parseInt(parts[1], 10);
-      if (n === n) return { n: n, t: t === t ? t : 0 };
-    }
+    const parsed = splitWindowName(window.name);
+    if (parsed.rec) return parsed.rec;
   } catch (err) { /* ignore */ }
   return { n: 0, t: 0 };
 }
@@ -300,14 +300,19 @@ function writeCtxRec(rec) {
   let name = false;
   try { sessionStorage.setItem(CTX_KEY, JSON.stringify({ n: rec.n, t: rec.t })); storage = true; } catch (err) { storage = false; }
   try {
-    window.name = CTX_NAME + rec.n + ':' + rec.t;
-    name = String(window.name || '').indexOf(CTX_NAME) === 0;
+    const base = splitWindowName(window.name).base;
+    window.name = base + CTX_NAME + rec.n + ':' + rec.t;
+    const back = splitWindowName(window.name);
+    name = !!(back.rec && back.rec.n === rec.n);
   } catch (err) { name = false; }
   return { storage: storage, name: name };
 }
 function clearCtxRec() {
   try { sessionStorage.removeItem(CTX_KEY); } catch (err) { /* storage blocked */ }
-  try { if (String(window.name || '').indexOf(CTX_NAME) === 0) window.name = ''; } catch (err) { /* ignore */ }
+  try {
+    const parsed = splitWindowName(window.name);
+    if (parsed.rec) window.name = parsed.base;
+  } catch (err) { /* ignore */ }
 }
 function noteContextLoss() {
   let rec = readCtxRec();
@@ -404,7 +409,7 @@ function boot() {
     tick(dt, render) { R.frameDt = LOGIC_DT; runLogicTick(); R.fade = 1; if (render && G.B) { present(LOGIC_DT); applyCamera(); renderFrame(); UI.draw(); } },
   };
   initShell();
-  _ctxClearAt = performance.now() + 1500;
+  _ctxClearAt = performance.now() + 45000;
   const resume = takeResumeFlag();
   const ld = document.getElementById('load'); if (ld) ld.remove();
   if (resume && resume.reason === 'contextlost') showLevelSelect(resume.level, '上次战斗已中断，可从头再打');
