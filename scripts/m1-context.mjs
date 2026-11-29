@@ -1,0 +1,94 @@
+/**
+ * A21: earn a star, enter a battle, lose the WebGL context, expect a reload into level select.
+ *   node scripts/m1-context.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { build, launch, openGame, writeJson, OUT } from './m1-lib.mjs';
+
+const WIN_OPS = [
+  { tick: 5, op: 'build', pad: 0, kind: 'archer' },
+  { tick: 6, op: 'build', pad: 1, kind: 'guard' },
+  { tick: 8, op: 'build', pad: 2, kind: 'bombard' },
+  { tick: 310, op: 'upgrade', pad: 0 },
+  { tick: 340, op: 'call' },
+  { tick: 500, op: 'sell', pad: 2 },
+  { tick: 700, op: 'auto', on: true },
+];
+
+async function main() {
+  build();
+  const browser = await launch();
+  const report = { shots: [] };
+  try {
+    for (const size of [{ w: 1280, h: 800, name: '1280x800' }, { w: 390, h: 844, name: '390x844' }]) {
+      const opened = await openGame(browser, { width: size.w, height: size.h });
+      const { page } = opened;
+      await page.evaluate((ops) => {
+        localStorage.clear();
+        sessionStorage.clear();
+        __cw.startLevel(1, { ops });
+        __cw.runTicks(20000);
+      }, WIN_OPS);
+      const before = await page.evaluate(() => JSON.parse(localStorage.getItem('sanguo-beacon.progress')).stars['1']);
+      const mid = await page.evaluate(() => {
+        __cw.startLevel(2);
+        __cw.runTicks(30);
+        return { mode: __cw.G.mode, level: __cw.G.campaign && __cw.G.campaign.id, tick: __cw.G.logicTick, gold: __cw.G.gold };
+      });
+      const reloaded = page.waitForNavigation({ waitUntil: 'load', timeout: 15000 }).catch(() => null);
+      await page.evaluate(() => {
+        const gl = __cw.R.renderer.getContext();
+        const ext = gl.getExtension('WEBGL_lose_context');
+        ext.loseContext();
+      });
+      await reloaded;
+      await page.waitForFunction(() => document.getElementById('shell-notice') && !document.getElementById('shell-levels').hidden);
+      const after = await page.evaluate(() => {
+        const note = document.getElementById('shell-notice');
+        const hi = document.querySelector('.level-btn.is-hi');
+        const prog = __cw.loadProgress();
+        return {
+          note: note.textContent,
+          hi: hi && hi.dataset.level,
+          hiText: hi && hi.textContent,
+          mode: __cw.G.mode,
+          phase: __cw.G.phase,
+          hasBoard: !!__cw.G.B,
+          tick: __cw.G.logicTick,
+          stars: prog.stars,
+          unlocked: prog.unlocked,
+          resumeLeft: sessionStorage.getItem('sanguo-beacon.resume'),
+        };
+      });
+      const file = path.join(OUT, 'context-' + size.name + '.png');
+      fs.mkdirSync(OUT, { recursive: true });
+      await page.screenshot({ path: file });
+      const ignored = opened.errors.filter(e => /context lost/i.test(e));
+      const unexpected = opened.errors.filter(e => !/context lost/i.test(e));
+      report[size.name] = { before, mid, after, unexpected, ignored, shot: path.relative(process.cwd(), file) };
+      await opened.context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  const ok = ['1280x800', '390x844'].every(name => {
+    const row = report[name];
+    return row.before === 2 && row.mid.level === 2 && row.mid.tick === 30
+      && row.after.note === '上次战斗已中断，可从头再打'
+      && row.after.hi === '2'
+      && row.after.mode === 'shell'
+      && row.after.hasBoard === false
+      && row.after.tick === 0
+      && row.after.stars['1'] === 2
+      && row.after.unlocked === 2
+      && row.after.resumeLeft === null
+      && row.unexpected.length === 0;
+  });
+  report.ok = ok;
+  writeJson('context.json', report);
+  console.log(JSON.stringify(report, null, 2).slice(0, 2500));
+  if (!ok) process.exit(1);
+}
+
+main().catch(err => { console.error(err); process.exit(1); });

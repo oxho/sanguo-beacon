@@ -1,0 +1,95 @@
+{
+  "shots": [
+    "docs/m1/levels-1280x800.png",
+    "docs/m1/about-1280x800.png",
+    "docs/m1/settle-1280x800.png",
+    "docs/m1/levels-390x844.png",
+    "docs/m1/about-390x844.png",
+    "docs/m1/settle-390x844.png"
+  ],
+  "sizes": {
+    "1280x800": {
+      "glyph": {
+        "font": "700 28px \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", \"WenQuanYi Micro Hei\", sans-serif",
+        "han": 28,
+        "missing": 28,
+        "latin": 24.36328125,
+        "ink": 644,
+        "title": "三国烽火",
+        "btnW": 460,
+        "btnH": 48,
+        "boxW": 460
+      },
+      "levels": {
+        "text": [
+          {
+            "t": "第1关 虎牢关  无星",
+            "w": 460,
+            "h": 48,
+            "disabled": false
+          },
+          {
+            "t": "第2关 辽东雪原（锁定）",
+            "w": 460,
+            "h": 48,
+            "disabled": true
+          },
+          {
+            "t": "第3关 南中瘴泽（锁定）",
+            "w": 460,
+            "h": 48,
+            "disabled": true
+          }
+        ]
+      },
+      "about": {
+        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\ncinderwatch 与本作改动（MIT）\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including this copyright and permission notice.\n\nthree.js r170（MIT）\nCopyright (c) 2010-2024 three.js authors\nthree.js r170 is licensed under the MIT License. The same permission grant applies: use, copy, modify, merge, publish, distribute, sublicense, and/or sell, provided the copyright and permission notice are included.\n返回",
+        "href": "https://github.com/kevintngo/cinderwatch"
+      },
+      "requests": [],
+      "errors": []
+    },
+    "390x844": {
+      "glyph": {
+        "font": "700 28px \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", \"WenQuanYi Micro Hei\", sans-serif",
+        "han": 28,
+        "missing": 28,
+        "latin": 24.36328125,
+        "ink": 644,
+        "title": "三国烽火",
+        "btnW": 316,
+        "btnH": 48,
+        "boxW": 316
+      },
+      "levels": {
+        "text": [
+          {
+            "t": "第1关 虎牢关  无星",
+            "w": 316,
+            "h": 48,
+            "disabled": false
+          },
+          {
+            "t": "第2关 辽东雪原（锁定）",
+            "w": 316,
+            "h": 48,
+            "disabled": true
+          },
+          {
+            "t": "第3关 南中瘴泽（锁定）",
+            "w": 316,
+            "h": 48,
+            "disabled": true
+          }
+        ]
+      },
+      "about": {
+        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\ncinderwatch 与本作改动（MIT）\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including this copyright and permission notice.\n\nthree.js r170（MIT）\nCopyright (c) 2010-2024 three.js authors\nthree.js r170 is licensed under the MIT License. The same permission grant applies: use, copy, modify, merge, publish, distribute, sublicense, and/or sell, provided the copyright and permission notice are included.\n返回",
+        "href": "https://github.com/kevintngo/cinderwatch"
+      },
+      "requests": [],
+      "errors": []
+    }
+  },
+  "ok": true
+}

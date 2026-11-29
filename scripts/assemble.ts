@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const projectRoot = path.resolve(here, '..');
@@ -34,14 +35,43 @@ export function threeClassic(root = projectRoot): string {
   return out;
 }
 
-/** src/*.js in filename order, one strict-mode function, shared lexical scope. */
+function transpileTs(name: string, source: string): string {
+  const out = esbuild.transformSync(source, {
+    loader: 'ts',
+    target: 'es2022',
+    charset: 'utf8',
+    legalComments: 'none',
+    sourcefile: name,
+  });
+  if (/\b(import|export)\b/.test(out.code)) {
+    throw new Error(name + ' must be a classic script (no import/export) so it can share the game scope');
+  }
+  return out.code;
+}
+
+/**
+ * src scripts in filename order, one strict-mode function, shared lexical scope.
+ * .ts files are type-stripped with esbuild and then concatenated like .js.
+ * shell.html is the page template. Any other extension fails the build.
+ */
 export function gameSource(root = projectRoot): string {
   const dir = path.join(root, 'src');
-  const files = fs
-    .readdirSync(dir)
-    .filter((name) => name.endsWith('.js'))
-    .sort();
-  const parts = files.map((name) => readText(path.join(dir, name)));
+  const names = fs.readdirSync(dir).sort();
+  const parts: string[] = [];
+  for (const name of names) {
+    const full = path.join(dir, name);
+    if (!fs.statSync(full).isFile()) throw new Error('src/' + name + ' is not a file; keep game sources flat');
+    if (name === 'shell.html') continue;
+    if (name.endsWith('.d.ts')) continue;
+    const ext = path.extname(name);
+    if (ext !== '.js' && ext !== '.ts') {
+      throw new Error('src/' + name + ' uses ' + ext + '; only .js, .ts, and shell.html are allowed');
+    }
+    let code = readText(full);
+    if (ext === '.ts') code = transpileTs(name, code);
+    parts.push('// ' + name + '\n' + code.replace(/\s+$/, ''));
+  }
+  if (!parts.length) throw new Error('src/ has no game scripts');
   const code = `(function(){\n'use strict';\n${parts.join('\n')}\n})();`;
   if (code.includes('</script')) throw new Error('game source contains </script');
   return code;
@@ -52,6 +82,5 @@ export function assembleHtml(root = projectRoot): string {
   if (!shell.includes('/*__THREE__*/') || !shell.includes('/*__GAME__*/')) {
     throw new Error('src/shell.html is missing /*__THREE__*/ or /*__GAME__*/');
   }
-  // Function replacers: String.replace would treat $& / $$ in three.js as patterns.
   return shell.replace('/*__THREE__*/', () => threeClassic(root)).replace('/*__GAME__*/', () => gameSource(root));
 }

@@ -30,20 +30,17 @@ npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 
 ## 源码怎么放
 
-`src/*.js` 保持原作的经典脚本，按文件名顺序拼进同一个 `'use strict'` 函数，互相看得见彼此的顶层名字。M0 不把它们拆成 ES module，以免改动词法作用域和玩法。TypeScript 用在构建侧：`vite.config.ts`、`scripts/assemble.ts`、`src/entry.ts`。`tsconfig.json` 开了 `allowJs`，游戏脚本先不逐个收紧类型。
+游戏仍按文件名顺序拼进同一个 `'use strict'` 函数。`scripts/assemble.ts` 用 esbuild 去掉 `src/*.ts` 的类型，再和 `src/*.js` 一起拼接。`src/` 里除 `shell.html`、`.js`、`.ts`、`.d.ts` 以外的扩展名会让构建失败。`npm run build` 先跑 `tsc --noEmit`。新写的 TypeScript 在检查范围内；原来的 `.js` 还不要求通过检查。
+
+## 规则壳（M1）
+
+关卡模式的逻辑固定 30 Hz。1×/2×/3× 只是每个显示帧多跑几次 1/30 秒。Boss 阵亡后的 slowmo 只放慢镜头和特效时钟，不缩放逻辑步长。战斗随机数是 `rndB`/`rrB`，特效随机数是默认的 `rnd`/`rr`。每关开局按关卡种子重置。
 
 ## 核对
 
 ```bash
-npm run check:repro    # 连续两次干净构建，SHA-256 必须相同
-node scripts/check-equiv.mjs
+npm run check:repro
+npm run check:m1
 ```
 
-`scripts/check-equiv.mjs` 优先用本机 Google Chrome，没有就用 Playwright 自带的 Chromium。它会：
-
-1. 用基线提交里的 `tools/build.py` 打出原版 `index.html`（应为 1,110,764 字节，git blob `77b7d9db…`）。
-2. 对比原版和 `dist/index.html` 的原始字节、`gzip -9` 字节（预算 ≤ 2 MB / ≤ 600 KB），以及两边 `<script>` 正文是否一致。
-3. 用本机 Chrome（Playwright，`file://`）把两份产物都打开。无控制台 error；以 `#seed=4&manual=1&noscale=1` 进入，用原作的 `__cw.tick(1/60)` 固定步长（与 `tools/record.js` 相同）放塔、打到一局结束，对比波次、金币、烽火值（`lives`）和胜负。
-4. 把标题出现时和战斗中的画面写到 `docs/m0/`（390×844 与 1280×800，两版各一组）。
-
-原作正式循环是变步长，而且战斗和特效共用一个 RNG。墙钟下的 `requestAnimationFrame` 不能逐帧对齐。上面的对比是**同一份固定步长操作脚本**下的状态，不是随便打开页面的墙钟轨迹。
+`npm run check:m1` 跑 `scripts/m1-replay.mjs`、`m1-save.mjs`、`m1-context.mjs`、`m1-ui.mjs`，结果在 `docs/m1/`。M0 的等价脚本还在 `scripts/m0-check-equiv.mjs`，也留在 M0 分支上。规则壳改了循环之后，它和现在的产物对不上是预期的，M1 的基准是带逻辑帧号的回放。

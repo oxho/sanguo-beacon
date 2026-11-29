@@ -1,0 +1,76 @@
+{
+  "shots": [
+    "docs/m1/settle-win-1280x800.png",
+    "docs/m1/settle-lose-390x844.png"
+  ],
+  "win": {
+    "result": {
+      "result": "win",
+      "stars": 2,
+      "lives": 19,
+      "gold": 361,
+      "id": 1
+    },
+    "shell": true,
+    "title": "胜利",
+    "raw": "{\"v\":1,\"stars\":{\"1\":2,\"2\":0,\"3\":0},\"unlocked\":2,\"muted\":false,\"lastPlayedLevel\":1,\"savedAt\":1795963230247}",
+    "keys": [
+      "lastPlayedLevel",
+      "muted",
+      "savedAt",
+      "stars",
+      "unlocked",
+      "v"
+    ],
+    "nextDisabled": false
+  },
+  "afterRefresh": {
+    "stars": {
+      "1": 2,
+      "2": 0,
+      "3": 0
+    },
+    "unlocked": 2,
+    "onTitle": true
+  },
+  "fromBak": {
+    "v": 1,
+    "stars": {
+      "1": 2,
+      "2": 0,
+      "3": 0
+    },
+    "unlocked": 2,
+    "muted": false,
+    "lastPlayedLevel": 1,
+    "savedAt": 1795963230247
+  },
+  "defeatKeepsStars": {
+    "result": "lose",
+    "stars": 2,
+    "unlocked": 2
+  },
+  "lose": {
+    "result": {
+      "result": "lose",
+      "stars": 0,
+      "lives": 0,
+      "gold": 426,
+      "id": 1
+    },
+    "title": "失败",
+    "nextDisabled": true,
+    "stars": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+    }
+  },
+  "thrown": {
+    "errors": [],
+    "title": "失败",
+    "toast": "进度可能无法保存",
+    "finished": true
+  },
+  "ok": true
+}

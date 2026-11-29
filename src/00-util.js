@@ -21,8 +21,18 @@ function makeRng(seed) {
   f.chance = p => f() < p;
   return f;
 }
-const rnd = makeRng(0xC1DE5);
-const rr = (a, b) => a + (b - a) * rnd();
+// Two streams. rnd/rr default to the effect stream so a missed call site cannot
+// change combat. Anything that changes the simulation uses rndB/rrB.
+let _rngB = makeRng(0xC1DE5);
+let _rngFx = makeRng(0xF17E51);
+function rndB() { return _rngB(); }
+function rrB(a, b) { return a + (b - a) * rndB(); }
+function rndFx() { return _rngFx(); }
+function rrFx(a, b) { return a + (b - a) * rndFx(); }
+function rnd() { return rndFx(); }
+function rr(a, b) { return rrFx(a, b); }
+function resetCombatRng(seed) { _rngB = makeRng((seed >>> 0) || 1); }
+function resetFxRng(seed) { _rngFx = makeRng((((seed >>> 0) ^ 0xF17E51) >>> 0) || 1); }
 
 function h2(x, y, s) {
   let h = (Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(s | 0, 0x9e3779b1)) | 0;

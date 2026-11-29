@@ -1,0 +1,60 @@
+{
+  "shots": [],
+  "1280x800": {
+    "before": 2,
+    "mid": {
+      "mode": "battle",
+      "level": 2,
+      "tick": 30,
+      "gold": 380
+    },
+    "after": {
+      "note": "上次战斗已中断，可从头再打",
+      "hi": "2",
+      "hiText": "第2关 辽东雪原  无星",
+      "mode": "shell",
+      "phase": "shell",
+      "hasBoard": false,
+      "tick": 0,
+      "stars": {
+        "1": 2,
+        "2": 0,
+        "3": 0
+      },
+      "unlocked": 2,
+      "resumeLeft": null
+    },
+    "unexpected": [],
+    "ignored": [],
+    "shot": "docs/m1/context-1280x800.png"
+  },
+  "390x844": {
+    "before": 2,
+    "mid": {
+      "mode": "battle",
+      "level": 2,
+      "tick": 30,
+      "gold": 380
+    },
+    "after": {
+      "note": "上次战斗已中断，可从头再打",
+      "hi": "2",
+      "hiText": "第2关 辽东雪原  无星",
+      "mode": "shell",
+      "phase": "shell",
+      "hasBoard": false,
+      "tick": 0,
+      "stars": {
+        "1": 2,
+        "2": 0,
+        "3": 0
+      },
+      "unlocked": 2,
+      "resumeLeft": null
+    },
+    "unexpected": [],
+    "ignored": [],
+    "shot": "docs/m1/context-390x844.png"
+  },
+  "ok": true
+}

@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -17,5 +17,5 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["vite.config.ts", "scripts/**/*.ts", "src/entry.ts"]
+  "include": ["vite.config.ts", "scripts/**/*.ts", "src/**/*.ts", "src/**/*.d.ts"]
 }

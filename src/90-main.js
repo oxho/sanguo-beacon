@@ -69,21 +69,69 @@ function sfx(name, x, z, gain = 1, p = 0) {
   AU.play(name, clamp(u / ((R.viewW || 40) * .5), -1, 1) * .75, gain * clamp(1.12 - Math.hypot(dx, dz) / 46, .4, 1) * (.72 + .28 * CAM.zoom), p);
 }
 
+const LOGIC_DT = 1 / 30;
 const _mm = new THREE.Matrix4(), _mq = new THREE.Quaternion(), _mv = new THREE.Vector3(), _ms = new THREE.Vector3(1, 1, 1), _torch = [];
-function step(rdt) {
-  G.slowmo = Math.max(0, G.slowmo - rdt);
-  const dt = rdt * (G.slowmo > 0 ? lerp(1, .32, sat(G.slowmo / .35)) : 1);
+let _logicAcc = 0;
+function battleLive() { return G.phase === 'play' || G.phase === 'defeat' || G.phase === 'clear' || G.phase === 'result'; }
+function simTick(dt) {
+  G.slowmo = Math.max(0, G.slowmo - dt);
   G.t += dt; SH.uTime.value = G.t;
-  const B = G.B;
+  if (!G.B || G.phase !== 'play') { updatePhase(dt); return; }
+  updateWaves(dt); aiThink(dt);
+  for (const t of G.towers) if (t.alive) t.update(dt);
+  updateUnits(dt);
+  for (let i = G.mons.length - 1; i >= 0; i--) if (G.mons[i].dead) swapRemove(G.mons, i);
+  updateProjectiles(dt);
+  updatePhase(dt);
+}
+function step(dt) { simTick(dt); }
+function applyReplayOp(op) {
+  const pads = G.B && G.B.pads;
+  let ok = false;
+  if (!pads) ok = false;
+  else if (op.op === 'build') ok = !!buildTower(pads[op.pad], op.kind, true);
+  else if (op.op === 'upgrade') ok = !!(pads[op.pad] && pads[op.pad].tower && upgradeTower(pads[op.pad].tower, true));
+  else if (op.op === 'sell') ok = !!(pads[op.pad] && pads[op.pad].tower && sellTower(pads[op.pad].tower));
+  else if (op.op === 'call') ok = !!callWaveEarly();
+  else if (op.op === 'auto') { UI.setManual(!op.on); ok = (UI.manual === !op.on); }
+  G.opLog.push({ tick: G.logicTick, op: op.op, pad: op.pad, kind: op.kind, on: op.on, ok });
+}
+function runLogicTick() {
+  G.logicTick++;
+  const ops = G.replayOps;
+  if (ops) while (ops.length && ops[0].tick <= G.logicTick) { const op = ops.shift(); if (op.tick === G.logicTick) applyReplayOp(op); }
+  simTick(LOGIC_DT);
+}
+function runTicks(n) {
+  G.scripted = true;
+  try { for (let i = 0; i < n; i++) { if (G.finished) break; runLogicTick(); } }
+  finally { G.scripted = false; }
+}
+function simulate(frameDt, speed, untilTick) {
+  G.scripted = true;
+  try {
+    _logicAcc = 0;
+    let guard = 0;
+    while (G.logicTick < untilTick && !G.finished && guard < 400000) {
+      _logicAcc += frameDt;
+      let steps = 0;
+      while (_logicAcc >= LOGIC_DT && steps < 8 && G.logicTick < untilTick && !G.finished) {
+        for (let i = 0; i < speed && G.logicTick < untilTick && !G.finished; i++) runLogicTick();
+        _logicAcc -= LOGIC_DT;
+        steps++;
+      }
+      if (steps >= 8) _logicAcc = 0;
+      guard++;
+    }
+  } finally { G.scripted = false; }
+  return G.logicTick;
+}
+function present(frameDt) {
+  const B = G.B; if (!B) return;
+  const vis = G.slowmo > 0 ? frameDt * lerp(1, .32, sat(G.slowmo / .35)) : frameDt;
   beginParts(); G.hbars.length = 0;
-  updateFX(dt, G.t);
-  const live = G.phase === 'play' || G.phase === 'defeat' || G.phase === 'clear';
+  const live = battleLive();
   if (live) {
-    updateWaves(dt); aiThink(dt);
-    for (const t of G.towers) if (t.alive) t.update(dt);
-    updateUnits(dt);
-    for (let i = G.mons.length - 1; i >= 0; i--) if (G.mons[i].dead) swapRemove(G.mons, i);
-    updateProjectiles(dt);
     for (const m of G.mons) drawMonster(m, G.t);
     for (const f of G.men) if (!f.dead) drawFootman(f);
     if (G.phase === 'play') {
@@ -99,50 +147,70 @@ function step(rdt) {
   const spray = B.bio.spray;
   if (live && B.fallAt && spray === 'lava') {
     const f = B.fallAt, ax = Math.abs(f.oz), az = Math.abs(f.ox);
-    if (rnd() < dt * 9) { const tau = rr(.1, 1.1), o = f.ext + f.v0 * tau, sd = rr(-.8, .8) * f.w; fxPart(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.2, 1.2) + rr(-.4, .4), rr(.2, 1.6), f.oz * rr(.2, 1.2) + rr(-.4, .4), rr(.6, 1.3), rr(.045, .075), rr(1.8, 3), rr(.6, 1.1), .12, { grav: 2.5, drag: .4, wob: 1 }); }
-    if (rnd() < dt * 5) { const tau = rr(.5, 1.2), o = f.ext + f.v0 * tau, sd = rr(-.7, .7) * f.w; fxSmoke(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.1, .4), rr(.5, 1.3), f.oz * rr(.1, .4), rr(1.6, 2.8), rr(.4, .7), 1.1, .16, .12, .11, .3, { drag: .5, rise: .2 }); }
+    if (rnd() < vis * 9) { const tau = rr(.1, 1.1), o = f.ext + f.v0 * tau, sd = rr(-.8, .8) * f.w; fxPart(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.2, 1.2) + rr(-.4, .4), rr(.2, 1.6), f.oz * rr(.2, 1.2) + rr(-.4, .4), rr(.6, 1.3), rr(.045, .075), rr(1.8, 3), rr(.6, 1.1), .12, { grav: 2.5, drag: .4, wob: 1 }); }
+    if (rnd() < vis * 5) { const tau = rr(.5, 1.2), o = f.ext + f.v0 * tau, sd = rr(-.7, .7) * f.w; fxSmoke(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.1, .4), rr(.5, 1.3), f.oz * rr(.1, .4), rr(1.6, 2.8), rr(.4, .7), 1.1, .16, .12, .11, .3, { drag: .5, rise: .2 }); }
   }
   if (live && B.fallAt && spray === 'water') {
     const f = B.fallAt, ax = Math.abs(f.oz), az = Math.abs(f.ox);
-    if (rnd() < dt * 16) { const tau = rr(.7, 1.25), o = f.ext + f.v0 * tau, d = 4.5 * tau * tau, sd = rr(-.8, .8) * f.w; fxSmoke(f.x + f.ox * o + ax * sd, f.y - d, f.z + f.oz * o + az * sd, f.ox * rr(.1, .5), rr(-1.6, -.6), f.oz * rr(.1, .5), rr(.9, 1.7), rr(.3, .5), .8, .9, 1.15, 1.5, .14, { drag: .5 }); }
-    if (rnd() < dt * 16) { const tau = rr(.05, .5), o = f.ext + f.v0 * tau, sd = rr(-.9, .9) * f.w; fxPart(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.8, 1.6) + rr(-.3, .3), rr(-1, .6) - 9 * tau, f.oz * rr(.8, 1.6) + rr(-.3, .3), rr(.5, .9), rr(.04, .065), .3, .42, .62, { grav: 9, drag: .2 }); }
+    if (rnd() < vis * 16) { const tau = rr(.7, 1.25), o = f.ext + f.v0 * tau, d = 4.5 * tau * tau, sd = rr(-.8, .8) * f.w; fxSmoke(f.x + f.ox * o + ax * sd, f.y - d, f.z + f.oz * o + az * sd, f.ox * rr(.1, .5), rr(-1.6, -.6), f.oz * rr(.1, .5), rr(.9, 1.7), rr(.3, .5), .8, .9, 1.15, 1.5, .14, { drag: .5 }); }
+    if (rnd() < vis * 16) { const tau = rr(.05, .5), o = f.ext + f.v0 * tau, sd = rr(-.9, .9) * f.w; fxPart(f.x + f.ox * o + ax * sd, f.y - 4.5 * tau * tau, f.z + f.oz * o + az * sd, f.ox * rr(.8, 1.6) + rr(-.3, .3), rr(-1, .6) - 9 * tau, f.oz * rr(.8, 1.6) + rr(-.3, .3), rr(.5, .9), rr(.04, .065), .3, .42, .62, { grav: 9, drag: .2 }); }
   }
-  updateDebris(dt, FX.groundAt, d => { UI.coinFrom(d.p.x, d.p.y, d.p.z, d.value || 0); fxTimed(5, d.p.x, d.p.y, d.p.z, .5, .5, 2.4, 1.8, .6, .8, .12); });
-  updatePhase(dt);
-  updateCamera(dt);
-  updateLights(dt, G.t, CAM.x, CAM.z);
+  updateFX(vis, G.t);
+  updateDebris(vis, FX.groundAt, d => { UI.coinFrom(d.p.x, d.p.y, d.p.z, d.value || 0); fxTimed(5, d.p.x, d.p.y, d.p.z, .5, .5, 2.4, 1.8, .6, .8, .12); });
+  updateCamera(vis);
+  updateLights(vis, G.t, CAM.x, CAM.z);
   _torch.length = 0;
   for (const m of G.mons) if ((m.torch || m.glowL) && !m.dead && m.vis) _torch.push(m);
   for (const f of G.men) if (f.torch && !f.dead) _torch.push(f);
   for (const a of G.arrows) _torch.push(a);
-  updateTorchLights(dt, _torch, CAM.x, CAM.z);
+  updateTorchLights(vis, _torch, CAM.x, CAM.z);
   collectMistLights();
   endParts(); endFX();
-  UI.update(rdt);
-  if (AU.ready) { let lit = 0; for (const t of G.towers) if (t.alive && t.em.on > .5 && t.kind !== 'spire') lit++; AU.setAmbience(sat((.3 + lit * .06) * LT.beaconOn + .05), sat((G.phase === 'play' ? .5 : .85) * B.bio.wind), G.bossAlive && G.phase === 'play' ? 1 : 0); AU.update(rdt); }
+  UI.update(frameDt);
+  if (AU.ready) { let lit = 0; for (const t of G.towers) if (t.alive && t.em.on > .5 && t.kind !== 'spire') lit++; AU.setAmbience(sat((.3 + lit * .06) * LT.beaconOn + .05), sat((G.phase === 'play' ? .5 : .85) * B.bio.wind), G.bossAlive && G.phase === 'play' ? 1 : 0); AU.update(frameDt); }
+}
+function consumeLogic(frameDt) {
+  if (G.scripted || G.mode !== 'battle' || G.paused || G.finished || !G.B) return;
+  _logicAcc += frameDt;
+  let guard = 0;
+  const speed = G.speed || 1;
+  while (_logicAcc >= LOGIC_DT && guard < 8) {
+    for (let i = 0; i < speed; i++) { if (G.finished) break; runLogicTick(); }
+    _logicAcc -= LOGIC_DT;
+    guard++;
+  }
+  if (guard >= 8) _logicAcc = 0;
 }
 
-let _last = 0, _acc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12;
+let _last = 0, _fpsAcc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12;
 function frame(now) {
   requestAnimationFrame(frame);
-  if (now - _last < 10.5) return;
-  const raw = (now - _last) / 1000, rdt = Math.min(.05, Math.max(.001, raw)); _last = now; R.frameDt = rdt;
-  if (G.paused) { updateCamera(rdt); UI.update(rdt); } else for (let i = 0; i < G.speed; i++) step(rdt);
-  R.fade = Math.min(1, R.fade + rdt * 1.6);
-  applyCamera(); renderFrame(); UI.draw();
-  if (document.hidden || raw > .25) { _acc = 0; _frames = 0; return; }
-  _acc += raw; _frames++;
-  if (_acc >= 2) {
-    const ms = _acc / _frames * 1000;
-    R.fpsText = (1000 / ms).toFixed(0) + ' fps  ' + R.iw + 'x' + R.ih + '  calls ' + R.renderer.info.render.calls + '  mons ' + G.mons.length;
+  if (G.contextLost) return;
+  if (now - _last < 10.5 && _last) return;
+  const raw = _last ? (now - _last) / 1000 : LOGIC_DT;
+  _last = now;
+  const frameDt = Math.min(.05, Math.max(.001, raw));
+  R.frameDt = frameDt;
+  if (G.mode === 'battle' && G.B) {
+    if (!G.paused && !G.finished) consumeLogic(frameDt);
+    else { updateCamera(frameDt); UI.update(frameDt); }
+    R.fade = Math.min(1, R.fade + frameDt * 1.6);
+    present(frameDt);
+    applyCamera(); renderFrame(); UI.draw();
+  }
+  if (document.hidden || raw > .25) { _fpsAcc = 0; _frames = 0; return; }
+  _fpsAcc += raw; _frames++;
+  if (_fpsAcc >= 1 && HASH.fps) {
+    const ms = _fpsAcc / _frames * 1000;
+    R.fpsText = (1000 / ms).toFixed(0) + ' fps  logic ' + (G.speed || 1) + 'x  ' + R.iw + 'x' + R.ih + '  calls ' + (R.renderer ? R.renderer.info.render.calls : 0) + '  mons ' + G.mons.length + '  tick ' + G.logicTick;
     if (ms > 22.5) { _slow++; _fast = 0; } else { _slow = 0; _fast = ms < 18.6 ? _fast + 1 : 0; }
-    _hold -= _acc;
-    if (!HASH.noscale) {
+    _hold -= _fpsAcc;
+    if (!HASH.noscale && G.mode === 'battle') {
       if (_slow >= 3 && R.quality <= .55 && !R.lite) { R.lite = 1; _slow = 0; LT.moon.shadow.mapSize.set(1024, 1024); if (LT.moon.shadow.map) { LT.moon.shadow.map.dispose(); LT.moon.shadow.map = null; } }
       if (_slow >= 2 && R.quality > .55) { R.quality = Math.max(.55, R.quality - .15); resizeRenderer(); _slow = 0; _hold = _back; _back = Math.min(480, _back * 2); }
       else if (_fast >= 3 && R.quality < 1 && _hold <= 0) { R.quality = Math.min(1, R.quality + .15); resizeRenderer(); _fast = 0; }
     }
-    _acc = 0; _frames = 0;
+    _fpsAcc = 0; _frames = 0;
   }
 }
 
@@ -156,32 +224,45 @@ function boot() {
     for (const [order, nz] of [[[0, 1, 2, 0, 2, 3], 1], [[0, 3, 2, 0, 2, 1], -1]]) { const q = [[.06, 1.1, 0], [.06, .68, 0], [.44, .78, 0], [.62, .89, 0]], cols = [gold, amber, amber, gold]; for (const k of order) S.v(q[k][0], q[k][1], q[k][2], 0, 0, nz, cols[k][0], cols[k][1], cols[k][2], q[k][0] * .5, q[k][1] * .5, L_CLOTH, .9, 0, .05); }
     S.rock(.12, -.2, .04, .15, C(0x767b88), {}); S.rock(.09, .22, .03, -.12, C(0x4c505c), {});
   }, 14, { rad: .1 });
-  G.boardSeed = HASH.seed ? +HASH.seed : 1 + Math.floor(Math.random() * 9000);
-  G.boardIndex = +(HASH.board || 0); G.level = +(HASH.level || 0);
-  { const bi = HASH.biome === undefined ? -1 : BIOMES.findIndex(b => b.key === HASH.biome || b.name.toLowerCase() === String(HASH.biome).toLowerCase()); BIOME.start = (bi >= 0 ? bi : HASH.biome !== undefined && isFinite(+HASH.biome) ? +HASH.biome : HASH.seed ? 0 : Math.floor(Math.random() * BIOMES.length)) - G.boardIndex; }
-  const B = G.B = buildBoard(G.boardSeed++, G.boardIndex++);
-  R.scene.add(B.group); activateBoard(B, true);
-  beginBattle(true);
   window.addEventListener('resize', resizeRenderer);
   window.addEventListener('orientationchange', () => setTimeout(resizeRenderer, 120));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeRenderer);
-  R.canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-  R.canvas.addEventListener('webglcontextrestored', () => location.reload());
+  let reloading = false;
+  R.canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    G.paused = true;
+    G.contextLost = true;
+    showInterrupt('画面中断，正在恢复…');
+    try { sessionStorage.setItem('sanguo-beacon.resume', JSON.stringify({ reason: 'contextlost', level: G.campaign ? G.campaign.id : 1 })); } catch (err) { noteSaveFailed(); }
+    reloading = true;
+    location.reload();
+  });
+  R.canvas.addEventListener('webglcontextrestored', () => { if (!reloading) location.reload(); });
   document.addEventListener('visibilitychange', () => { AU.setPaused(document.hidden); UI.dropTouches(); if (!document.hidden) { _last = performance.now(); UI.keepAwake(); } });
   window.addEventListener('blur', () => UI.dropTouches());
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => setTimeout(resizeRenderer, 60));
-  window.__cw = { G, R, CAM, UI, LT, FX, AI, PX, MON, step, setPhase, spawnMonster, hitMonster, MAT, tick(dt, render) { R.frameDt = dt; step(dt); R.fade = 1; applyCamera(); if (render) renderFrame(); UI.draw(); }, bench(n = 40) { const gl = R.renderer.getContext(), px = new Uint8Array(4); applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < n; i++) { applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t0) / n).toFixed(2); }, build(i, kind, lvl) { const pad = G.B.pads[i]; if (pad.tower) return; G.gold += 999; const t = buildTower(pad, kind, false); for (let k = 0; k < 90; k++) step(1 / 30); for (let l = 0; l < (lvl || 0); l++) { G.gold += 999; upgradeTower(t); for (let k = 0; k < 90; k++) step(1 / 30); } return t.kind + t.lvl; } };
-  if (HASH.k) G.k = +HASH.k;
-  if (HASH.ff) { const n = Math.round(+HASH.ff * 30); for (let i = 0; i < n; i++) step(1 / 30); CAM.sx = CAM.fx; CAM.sz = CAM.fz; R.fade = 1; }
-  if (HASH.phase) setPhase(HASH.phase);
-  if (HASH.cam) { const c = HASH.cam.split(',').map(Number); window.__cw.lock = c; }
+  function combatDigest() {
+    pushWaveStat();
+    const waves = G.waveStats.map(w => [w.wave, w.leaks, w.kills, w.gold, w.lives].join(',')).join(';');
+    const stars = G.result ? G.result.stars : '';
+    const outcome = G.result ? G.result.result : '';
+    return [G.logicTick, G.phase, G.k, G.gold, G.lives, G.leaks, waves, stars, outcome].join('|');
+  }
+  window.__cw = {
+    G, R, CAM, UI, LT, FX, AI, PX, MON, step, simTick, present, setPhase, spawnMonster, hitMonster, MAT, LOGIC_DT, resizeRenderer,
+    runLogicTick, runTicks, simulate, combatDigest, starsFor, startLevel: startCampaignLevel, loadProgress, saveProgress,
+    tick(dt, render) { R.frameDt = LOGIC_DT; runLogicTick(); R.fade = 1; if (render && G.B) { present(LOGIC_DT); applyCamera(); renderFrame(); UI.draw(); } },
+  };
+  initShell();
+  const resume = takeResumeFlag();
   const ld = document.getElementById('load'); if (ld) ld.remove();
-  if (HASH.manual) return;
+  if (resume && resume.reason === 'contextlost') showLevelSelect(resume.level, '上次战斗已中断，可从头再打');
+  else showTitle();
   _last = performance.now();
   requestAnimationFrame(frame);
 }
 function start() {
   try { boot(); }
-  catch (e) { const ld = document.getElementById('load'); if (ld) ld.innerHTML = 'Cinderwatch could not start.<br><small>It needs a browser with WebGL 2 turned on.</small>'; throw e; }
+  catch (e) { const ld = document.getElementById('load'); if (ld) ld.innerHTML = '三国烽火无法启动。<br><small>需要打开 WebGL 2 的浏览器。</small>'; throw e; }
 }
 if (HASH.manual || HASH.ff) start(); else requestAnimationFrame(() => setTimeout(start, 0));

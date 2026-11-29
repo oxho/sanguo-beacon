@@ -1,0 +1,56 @@
+{
+  "combat": 33,
+  "fx": 290,
+  "audioLocalMathRandom": 81,
+  "files": [
+    {
+      "file": "00-util.js",
+      "combat": 3,
+      "fx": 0
+    },
+    {
+      "file": "31-terrain.js",
+      "combat": 0,
+      "fx": 3
+    },
+    {
+      "file": "40-fx.js",
+      "combat": 0,
+      "fx": 58
+    },
+    {
+      "file": "50-rig.js",
+      "combat": 0,
+      "fx": 9
+    },
+    {
+      "file": "60-towers.js",
+      "combat": 3,
+      "fx": 70
+    },
+    {
+      "file": "61-monsters.js",
+      "combat": 20,
+      "fx": 96
+    },
+    {
+      "file": "62-game.js",
+      "combat": 7,
+      "fx": 12
+    },
+    {
+      "file": "72-ui.js",
+      "combat": 0,
+      "fx": 4
+    },
+    {
+      "file": "80-audio.js",
+      "audioLocal": 81
+    },
+    {
+      "file": "90-main.js",
+      "combat": 0,
+      "fx": 38
+    }
+  ]
+}
