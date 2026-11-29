@@ -86,6 +86,14 @@ function parkFuture(key: string, value: unknown): void {
   const toast = document.getElementById('shell-toast');
   if (toast) { toast.textContent = '存档版本较新，未覆盖'; toast.hidden = false; }
 }
+function noteCorruptSaves(): void {
+  G.saveWarn = '三份存档都已损坏，已从新进度开始';
+  const toast = document.getElementById('shell-toast');
+  if (toast) {
+    toast.textContent = G.saveWarn;
+    toast.hidden = false;
+  }
+}
 function noteSaveFailed(): void {
   G.saveWarn = '进度可能无法保存';
   const toast = document.getElementById('shell-toast');
@@ -108,7 +116,21 @@ function loadProgress(): Progress {
       if (futureVersion(parsed) !== null) { parkFuture(key, parsed); continue; }
       if (validProgress(parsed)) found.push(asProgress(parsed));
     }
-    if (!found.length) return defaultProgress();
+    if (!found.length) {
+      let broken = false;
+      for (const key of [SAVE_KEY, SAVE_BAK, SAVE_TMP]) {
+        let raw: string | null = null;
+        try { raw = localStorage.getItem(key); } catch { broken = true; continue; }
+        if (!raw) continue;
+        try {
+          const parsed = JSON.parse(raw) as unknown;
+          if (futureVersion(parsed) !== null) continue;
+          if (!validProgress(parsed)) broken = true;
+        } catch { broken = true; }
+      }
+      if (broken) noteCorruptSaves();
+      return defaultProgress();
+    }
     found.sort((a, b) => (b.seq || 0) - (a.seq || 0) || b.savedAt - a.savedAt);
     return found[0];
   } catch {

@@ -107,6 +107,11 @@ function applyReplayOp(op) {
   else if (op.op === 'call') ok = !!callWaveEarly();
   else if (op.op === 'auto') { UI.setManual(!op.on); ok = (UI.manual === !op.on); }
   G.opLog.push({ tick: G.logicTick, op: op.op, pad: op.pad, kind: op.kind, on: op.on, ok });
+  if (!ok && !G.replayOps && (op.op === 'build' || op.op === 'upgrade')) {
+    const pad = pads && pads[op.pad];
+    const why = op.op === 'build' && pad && pad.tower ? '这个塔位已经有塔' : '金不够';
+    UI.banner(why, 1.6, false);
+  }
 }
 function takeOps(list) {
   if (!list) return;

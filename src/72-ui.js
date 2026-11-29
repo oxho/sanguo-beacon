@@ -153,11 +153,42 @@ const UI = (() => {
   function liveRecord() { return G.mode === 'battle' && G.B && !G.replayOps && !G.finished; }
   function callWave() { touchInput(); if (liveRecord()) { queuePlayerOp({ op: 'call' }); sfx('uiClick', CAM.x, CAM.z, .8); buzz(10); return; } if (callWaveEarly()) { sfx('uiClick', CAM.x, CAM.z, .8); buzz(10); } else sfx('uiDeny', CAM.x, CAM.z, .5); }
   function audioGesture() { if (!AU.ready) AU.unlock(); }
-  function touchInput() { U.idle = 0; U.manual = true; }
+  function touchInput() {
+    U.idle = 0;
+    if (!U.manual && liveRecord()) queuePlayerOp({ op: 'auto', on: false });
+    U.manual = true;
+  }
   function toggleCommand() { const nextManual = !U.manual; if (liveRecord()) { queuePlayerOp({ op: 'auto', on: !nextManual }); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); return; } U.setManual(nextManual); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); }
   function deny() { U.deny = 1; sfx('uiDeny', CAM.x, CAM.z, .6); buzz([18, 40, 18]); }
-  function doBuild(pad, kind) { touchInput(); if (liveRecord()) { queuePlayerOp({ op: 'build', pad: padIndex(pad), kind }); sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; } if (buildTower(pad, kind, true)) { sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; } deny(); return false; }
-  function doUpgrade(t) { if (liveRecord()) { queuePlayerOp({ op: 'upgrade', pad: padIndex(t.pad) }); sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } deny(); return false; }
+  function failBuild(pad, kind) {
+    if (pad && pad.tower) return '这个塔位已经有塔';
+    const cost = TOWER[kind] ? TOWER[kind].cost[0] : 0;
+    if (G.gold < cost) return '金不够';
+    if (G.phase !== 'play') return '现在不能建造';
+    return '';
+  }
+  function failUpgrade(t) {
+    if (!t || t.state !== 'active') return '还在施工';
+    if (t.lvl >= 2) return '已经满级';
+    if (G.gold < t.def.cost[t.lvl + 1]) return '金不够';
+    return '';
+  }
+  function rejectAct(text) { deny(); U.banner(text, 1.6, false); }
+  function doBuild(pad, kind) {
+    touchInput();
+    const why = failBuild(pad, kind);
+    if (why) { rejectAct(why); return false; }
+    if (liveRecord()) { queuePlayerOp({ op: 'build', pad: padIndex(pad), kind }); sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; }
+    if (buildTower(pad, kind, true)) { sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; }
+    rejectAct('建不了'); return false;
+  }
+  function doUpgrade(t) {
+    const why = failUpgrade(t);
+    if (why) { rejectAct(why); return false; }
+    if (liveRecord()) { queuePlayerOp({ op: 'upgrade', pad: padIndex(t.pad) }); sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; }
+    if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; }
+    rejectAct('升不了'); return false;
+  }
   function doSell(t) { if (liveRecord()) { queuePlayerOp({ op: 'sell', pad: padIndex(t.pad) }); U.menu = null; return true; } if (sellTower(t)) { U.menu = null; return true; } return false; }
   function pickKind(kind) {
     touchInput();

@@ -257,6 +257,11 @@ function rigHuman(kit, sp, e) {
   RIGOUT.handR.set(0, -sp.lArm, 0).applyMatrix4(M7); RIGOUT.handL.set(0, -sp.lArm, 0).applyMatrix4(M5);
   const I = KIT.item, psiR = shR + elR + fz * .4, psiL = shL + elL + fz * .5;
   if (e.weapon) { const M8 = xf(_M[8], M7, 0, -sp.lArm, 0, bladeA - psiR, 0, 0, e.wScale || 1, e.wScale || 1, e.wScale || 1); e.weapon.put(M8, fl, null); RIGOUT.tip.set(0, .6, 0).applyMatrix4(M8); }
+  if (e.type === 'giant' && e.atk >= .38 && e.atk < .55) {
+    const tip = RIGOUT.tip;
+    fxDust(tip.x, tip.y, tip.z, 5, .7, { speed: 2.6, a: .5 });
+    fxDust(P.x + rr(-.2, .9), P.y + .2, P.z + rr(-.55, .55), 4, .45, { speed: 1.8, a: .35 });
+  }
   if (e.shield) { const M9 = xf(_M[9], M5, .04, -sp.lArm * .6, .06, -psiL + .05, .25, 0); e.shield.put(M9, fl, e.shieldTint || null); }
   if (e.torch) { const M9 = xf(_M[9], M5, 0, -sp.lArm, 0, .25 - psiL, 0, 0); I.torch.put(M9, 0, null); RIGOUT.torch.set(0, .46, 0).applyMatrix4(M9); }
   if (e.bow) { const M9 = xf(_M[9], M5, 0, -sp.lArm, 0, HPI + .0, 0, 0); I.bow.put(M9, fl, null); }

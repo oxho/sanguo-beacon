@@ -44,7 +44,7 @@ npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 node scripts/m2-capture.mjs
 ```
 
-测量表在 `docs/m2/detail-pass-s8.md`。截图脚本会把 JPEG 写到 `docs/m2/shots/`，这些图不进仓库，只把哈希留在 `docs/m2/measure.json`。
+测量表在 `docs/m2/detail-pass-s8.md`。截图脚本会把 JPEG 写到 `docs/m2/shots/`，这些图不进仓库。`docs/m2/shots.json` 记下每张实战图的哈希、拍摄 tick、在场单位数和屏幕坐标。脚本会检查目标单位落在画面内，并且单位周围的平均亮度过得去，不合格就失败。
 
 ## 核对
 
