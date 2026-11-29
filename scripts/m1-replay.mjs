@@ -9,6 +9,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build, launch, openGame, writeJson } from './m1-lib.mjs';
 
+const EXPECTED = {
+  1: 'f720ccbde6fdb5f86e79d373caff0098a8de1d413b6630c9fbbe782ded0dd119',
+  2: 'f60258faeddef96381004877ef894349dbf274780aad6509b3ff8b4d22e4760b',
+  3: '24935c37f4aa93b2b3fcd7079fbd399657002ad424f627f35d070748a2891990',
+};
 const OPS = {
   1: [
     { tick: 5, op: 'build', pad: 0, kind: 'archer' },
@@ -81,10 +86,23 @@ async function play(page, id, extra) {
       __cw.R.lite = extra.lite ? 1 : 0;
       __cw.resizeRenderer();
     }
-    if (extra.mode === 'simulate') __cw.simulate(1 / 60, extra.speed, 40000);
-    else __cw.runTicks(40000);
+    let seed = 0xA13F00D1;
+    const lcg = () => (seed = Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    let frames = 0;
+    const speed = extra.speed || 1;
+    while (!__cw.G.finished && __cw.G.logicTick < 40000 && frames < 500000) {
+      const u = lcg() / 4294967296;
+      let dt;
+      if (u < 0.08) dt = 0.1;
+      else if (u < 0.28) dt = 1 / 30;
+      else if (u < 0.62) dt = 1 / 60;
+      else if (u < 0.88) dt = 1 / 120;
+      else dt = 1 / 90 + (u - 0.88) * (1 / 40);
+      __cw.frameStep(dt, speed);
+      frames++;
+    }
     const before = __cw.combatDigest();
-    if (extra.present) __cw.present(extra.present);
+    if (extra.present !== false) __cw.present(extra.present || 1 / 60);
     const after = __cw.combatDigest();
     const failed = __cw.G.opLog.filter(op => !op.ok).map(op => op.op + '@' + op.tick);
     return {
@@ -93,6 +111,7 @@ async function play(page, id, extra) {
       presentChanged: before !== after,
       hash: null,
       tick: __cw.G.logicTick,
+      frames,
       phase: __cw.G.phase,
       result: __cw.G.result,
       waves: __cw.G.waveStats,
@@ -157,6 +176,7 @@ async function main() {
         fxOk,
         seedDiffers,
         starsOk: runs[0].starsOk,
+        matchesBaseline: hashes[0] === EXPECTED[id],
       };
       console.log('level', id, report.levels[id].result, report.levels[id].hash.slice(0, 12), 'repeats', sameRepeats, 'speed', sameSpeed, 'fx', fxOk, 'seed', seedDiffers);
     }
@@ -178,7 +198,7 @@ async function main() {
   }
   const ok = [1, 2, 3].every(id => {
     const L = report.levels[id];
-    return L.sameRepeats && L.sameSpeed && L.opsOk && L.fxOk && L.seedDiffers && L.starsOk && L.result;
+    return L.sameRepeats && L.sameSpeed && L.opsOk && L.fxOk && L.seedDiffers && L.starsOk && L.matchesBaseline && L.result;
   }) && report.viewport.same;
   report.ok = ok;
   writeJson('replay.json', report);

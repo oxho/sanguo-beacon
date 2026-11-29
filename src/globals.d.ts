@@ -10,6 +10,8 @@ interface LevelDef {
 }
 interface Progress {
   v: number;
+  seq?: number;
+  sum?: string;
   stars: { '1': number; '2': number; '3': number };
   unlocked: number;
   muted: boolean;
@@ -36,10 +38,13 @@ declare const G: {
   level: number;
   logicTick: number;
   waveStats: { wave: number; leaks: number; kills: number; gold: number; lives: number }[];
-  replayOps: { tick: number }[] | null;
+  replayOps: { tick: number; op?: string; pad?: number; kind?: string; on?: boolean }[] | null;
+  pendingOps: { tick: number; op?: string; pad?: number; kind?: string; on?: boolean }[] | null;
+  record: { tick: number; op?: string; pad?: number; kind?: string; on?: boolean }[] | null;
   opLog: unknown[];
-  result: { result: string; stars: number; lives: number; gold: number; id: number } | null;
+  renderAlpha: number | null;
   saveWarn: string;
+  result: { result: string; stars: number; lives: number; gold: number; id: number } | null;
   speed: number;
   lives: number;
   gold: number;

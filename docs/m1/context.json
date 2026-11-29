@@ -26,7 +26,11 @@
     },
     "unexpected": [],
     "ignored": [],
-    "shot": "docs/m1/context-1280x800.png"
+    "shot": {
+      "name": "context-1280x800.png",
+      "bytes": 28600,
+      "sha256": "f8a917518d82e80841372319ae1ff4c35037c5f1566cd8a92e19074b3f07a19f"
+    }
   },
   "390x844": {
     "before": 2,
@@ -54,7 +58,16 @@
     },
     "unexpected": [],
     "ignored": [],
-    "shot": "docs/m1/context-390x844.png"
+    "shot": {
+      "name": "context-390x844.png",
+      "bytes": 24904,
+      "sha256": "6daf75e6dcd728670191610972772cc2d3bcb6ca5e049b4664bf111c49baf741"
+    }
+  },
+  "limit": {
+    "loads": 2,
+    "text": "点此重试",
+    "hidden": false
   },
   "ok": true
 }

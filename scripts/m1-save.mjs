@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { build, launch, openGame, writeJson, OUT } from './m1-lib.mjs';
+import { build, launch, openGame, writeJson, shotPath, fileHash } from './m1-lib.mjs';
 
 const WIN_OPS = [
   { tick: 5, op: 'build', pad: 0, kind: 'archer' },
@@ -17,10 +17,9 @@ const WIN_OPS = [
 ];
 
 async function shot(page, name) {
-  fs.mkdirSync(OUT, { recursive: true });
-  const file = path.join(OUT, name);
+  const file = shotPath(name);
   await page.screenshot({ path: file });
-  return path.relative(process.cwd(), file);
+  return { name, ...fileHash(file) };
 }
 
 async function main() {
@@ -28,6 +27,31 @@ async function main() {
   const browser = await launch();
   const report = { shots: [] };
   try {
+    const slots = await openGame(browser, { width: 1280, height: 800 });
+    report.slots = await slots.page.evaluate(() => {
+      const mk = (stars, savedAt, seq) => JSON.stringify({ v: 1, seq, stars: { '1': stars, '2': 0, '3': 0 }, unlocked: stars ? 2 : 1, muted: false, lastPlayedLevel: 1, savedAt });
+      localStorage.clear();
+      localStorage.setItem('sanguo-beacon.progress', mk(1, 1, 1));
+      localStorage.setItem('sanguo-beacon.progress.tmp', mk(3, 3, 4));
+      const newestSeq = __cw.loadProgress().stars['1'];
+      localStorage.clear();
+      localStorage.setItem('sanguo-beacon.progress', mk(1, 1, 0));
+      localStorage.setItem('sanguo-beacon.progress.tmp', mk(3, 8, 0));
+      const newestTime = __cw.loadProgress().stars['1'];
+      localStorage.clear();
+      localStorage.setItem('sanguo-beacon.progress', '{bad');
+      localStorage.setItem('sanguo-beacon.progress.bak', mk(1, 1, 1));
+      localStorage.setItem('sanguo-beacon.progress.tmp', mk(3, 9, 2));
+      const corruptMain = __cw.loadProgress().stars['1'];
+      localStorage.clear();
+      const v2 = JSON.stringify({ v: 2, stars: { '1': 3, '2': 3, '3': 2 }, unlocked: 3, muted: false, lastPlayedLevel: 3, savedAt: 9 });
+      localStorage.setItem('sanguo-beacon.progress', v2);
+      const loaded = __cw.loadProgress();
+      __cw.saveProgress({ v: 1, stars: { '1': 1, '2': 0, '3': 0 }, unlocked: 1, muted: false, lastPlayedLevel: 1, savedAt: 1 });
+      const main = localStorage.getItem('sanguo-beacon.progress');
+      return { newestSeq, newestTime, corruptMain, loadedStars: loaded.stars['1'], keptV2: !!(main && main.includes('"v":2')), parked: !!localStorage.getItem('sanguo-beacon.progress.v2') };
+    });
+    await slots.context.close();
     const win = await openGame(browser, { width: 1280, height: 800 });
     const saved = await win.page.evaluate(async (ops) => {
       __cw.startLevel(1, { ops });
@@ -109,7 +133,7 @@ async function main() {
   }
   const winOk = report.win.result && report.win.result.result === 'win' && report.win.result.stars === 2
     && report.win.shell && report.win.title === '胜利' && !report.win.nextDisabled
-    && report.win.keys.join() === 'lastPlayedLevel,muted,savedAt,stars,unlocked,v'
+    && report.win.keys.join() === 'lastPlayedLevel,muted,savedAt,seq,stars,sum,unlocked,v'
     && !JSON.stringify(report.win.raw).includes('托管');
   const refreshOk = report.afterRefresh.stars['1'] === 2 && report.afterRefresh.unlocked === 2 && report.afterRefresh.onTitle;
   const bakOk = report.fromBak.stars['1'] === 2 && report.fromBak.unlocked === 2;
@@ -117,7 +141,8 @@ async function main() {
     && report.lose.nextDisabled && report.lose.stars['1'] === 0
     && report.defeatKeepsStars.result === 'lose' && report.defeatKeepsStars.stars === 2 && report.defeatKeepsStars.unlocked === 2;
   const throwOk = report.thrown.finished && report.thrown.title === '失败' && report.thrown.toast === '进度可能无法保存' && report.thrown.errors.length === 0;
-  report.ok = winOk && refreshOk && bakOk && loseOk && throwOk;
+  const slotsOk = report.slots.newestSeq === 3 && report.slots.newestTime === 3 && report.slots.corruptMain === 3 && report.slots.keptV2 && report.slots.parked;
+  report.ok = winOk && refreshOk && bakOk && loseOk && throwOk && slotsOk;
   writeJson('save.json', report);
   console.log({ winOk, refreshOk, bakOk, loseOk, throwOk });
   if (!report.ok) process.exit(1);

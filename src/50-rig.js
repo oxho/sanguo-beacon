@@ -162,7 +162,7 @@ const SPEC = {
 };
 const RIGOUT = { headM: _M[3], handR: new THREE.Vector3(), handL: new THREE.Vector3(), tip: new THREE.Vector3(), torch: new THREE.Vector3() };
 function rigHuman(kit, sp, e) {
-  const s = e.scale || 1, mv = e.mv, ph = e.ph, fl = e.flash || 0, tint = e.tint || null, fz = e.flinch || 0;
+  const P = pose3(e), s = e.scale || 1, mv = e.mv, ph = P.ph, fl = e.flash || 0, tint = e.tint || null, fz = e.flinch || 0;
   const sw = Math.sin(ph) * sp.stride * mv, cw = Math.cos(ph);
   let twist = Math.sin(ph) * .12 * mv, lean = sp.lean * mv + sp.stoop, lunge = 0, dip = 0;
   let shR = .25 * sw - .15, elR = -.35, bladeA = .55, shL = -.7 * sw - .1, elL = -.3, rzR = -.1, rzL = .1;
@@ -185,7 +185,7 @@ function rigHuman(kit, sp, e) {
     else { const u = easeOut((t - .52) / .48); shR = lerp(-.85, shR, u); elR = lerp(-.12, elR, u); bladeA = lerp(1.75, bladeA, u); twist = lerp(.42, twist, u); lean = lerp(.26, lean, u); lunge = .14 * (1 - u); dip = .05 * (1 - u); }
   }
   const bob = -sp.uLeg * (1 - Math.cos(sw)) - dip + (e.heavy ? Math.abs(Math.sin(ph)) * .035 * mv : Math.abs(Math.sin(ph)) * .02 * mv);
-  const M0 = xf(_M[0], null, e.x, e.y, e.z, 0, e.yaw, 0, s, s, s);
+  const M0 = xf(_M[0], null, P.x, P.y, P.z, 0, P.yaw, 0, s, s, s);
   const M1 = xf(_M[1], M0, 0, sp.hip + sp.uLeg * 0 + bob, lunge - fz * .06, lean * .4 - fz * .18, twist * .5, (e.shamble ? Math.sin(ph) * .05 * mv : 0));
   kit.pelvis.put(M1, fl, tint);
   const M2 = xf(_M[2], M1, 0, sp.pelvisH, 0, lean * .6 - fz * .4, twist, 0);
@@ -213,8 +213,8 @@ function rigHuman(kit, sp, e) {
   return M3;
 }
 function rigRat(e) {
-  const K = KIT.rat, ph = e.ph, s = e.scale || 1, fl = e.flash || 0, mv = e.mv;
-  const M0 = xf(_M[0], null, e.x, e.y + (.2 + Math.abs(Math.sin(ph * 2)) * .035 * mv) * s, e.z, Math.sin(ph * 2) * .07 * mv - (e.flinch || 0) * .5, e.yaw, 0, s, s, s);
+  const P = pose3(e), K = KIT.rat, ph = P.ph, s = e.scale || 1, fl = e.flash || 0, mv = e.mv;
+  const M0 = xf(_M[0], null, P.x, P.y + (.2 + Math.abs(Math.sin(ph * 2)) * .035 * mv) * s, P.z, Math.sin(ph * 2) * .07 * mv - (e.flinch || 0) * .5, P.yaw, 0, s, s, s);
   K.body.put(M0, fl, e.tint);
   for (let i = 0; i < 4; i++) {
     const fr = i < 2, sd = (i & 1) ? -1 : 1, a = Math.sin(ph * 2 + (fr === (sd > 0) ? 0 : PI)) * .9 * mv;
@@ -232,12 +232,13 @@ function rigSlime(e) {
   else if (h < .76) { const u = (h - .6) / .16; sy = 1.2 - .5 * Math.sin(u * PI) - .2 * u; }
   else sy = 1 + .04 * Math.sin((h - .76) / .24 * TAU);
   sy *= 1 - (e.flinch || 0) * .25; const sx = 1 / Math.sqrt(Math.max(.4, sy));
-  const M0 = xf(_M[0], null, e.x, e.y + y * s, e.z, 0, e.yaw, 0, s * sx, s * sy, s * sx);
+  const P = pose3(e);
+  const M0 = xf(_M[0], null, P.x, P.y + y * s, P.z, 0, P.yaw, 0, s * sx, s * sy, s * sx);
   KIT.slime.body.put(M0, fl, e.tint); return M0;
 }
 function rigBat(e, K = KIT.bat, wx = .06, wy = .02) {
-  const s = e.scale || 1, fl = e.flash || 0, f = Math.sin(e.ph), tint = e.tint || null;
-  const M0 = xf(_M[0], null, e.x, e.y + Math.sin(e.ph * .5) * .08, e.z, -.25 + (e.flinch || 0) * .8, e.yaw, Math.sin(e.ph * .25) * .15, s, s, s);
+  const P = pose3(e), s = e.scale || 1, fl = e.flash || 0, f = Math.sin(P.ph), tint = e.tint || null;
+  const M0 = xf(_M[0], null, P.x, P.y + Math.sin(P.ph * .5) * .08, P.z, -.25 + (e.flinch || 0) * .8, P.yaw, Math.sin(P.ph * .25) * .15, s, s, s);
   K.body.put(M0, fl, tint);
   K.wing.put(xf(_M[1], M0, wx, wy, 0, 0, 0, f * .85 + .15), fl, tint);
   K.wing.put(xf(_M[2], M0, -wx, wy, 0, 0, 0, -(f * .85 + .15), -1, 1, 1), fl, tint);

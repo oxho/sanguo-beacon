@@ -131,14 +131,16 @@ const UI = (() => {
   }
   function btnAt(x, y) { const m = U.touch ? 44 : 0; for (const b of U.btns) if (inRect(b, x, y, m)) return b; for (const b of U.hud) if (inRect(b, x, y, m)) return b; return null; }
   function hudAt(x, y) { return inRect(U.menuRect, x, y, 0); }
-  function callWave() { touchInput(); if (callWaveEarly()) { sfx('uiClick', CAM.x, CAM.z, .8); buzz(10); } else sfx('uiDeny', CAM.x, CAM.z, .5); }
+  function padIndex(pad) { return G.B && G.B.pads ? G.B.pads.indexOf(pad) : -1; }
+  function liveRecord() { return G.mode === 'battle' && G.B && !G.replayOps && !G.finished; }
+  function callWave() { touchInput(); if (liveRecord()) { queuePlayerOp({ op: 'call' }); sfx('uiClick', CAM.x, CAM.z, .8); buzz(10); return; } if (callWaveEarly()) { sfx('uiClick', CAM.x, CAM.z, .8); buzz(10); } else sfx('uiDeny', CAM.x, CAM.z, .5); }
   function audioGesture() { if (!AU.ready) AU.unlock(); }
   function touchInput() { U.idle = 0; U.manual = true; }
-  function toggleCommand() { U.setManual(!U.manual); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); }
+  function toggleCommand() { const nextManual = !U.manual; if (liveRecord()) { queuePlayerOp({ op: 'auto', on: !nextManual }); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); return; } U.setManual(nextManual); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); }
   function deny() { U.deny = 1; sfx('uiDeny', CAM.x, CAM.z, .6); buzz([18, 40, 18]); }
-  function doBuild(pad, kind) { touchInput(); if (buildTower(pad, kind, true)) { sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; } deny(); return false; }
-  function doUpgrade(t) { if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } deny(); return false; }
-  function doSell(t) { if (sellTower(t)) { U.menu = null; return true; } return false; }
+  function doBuild(pad, kind) { touchInput(); if (liveRecord()) { queuePlayerOp({ op: 'build', pad: padIndex(pad), kind }); sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; } if (buildTower(pad, kind, true)) { sfx('uiClick', pad.x, pad.z, .8); buzz(12); U.menu = null; U.armed = null; return true; } deny(); return false; }
+  function doUpgrade(t) { if (liveRecord()) { queuePlayerOp({ op: 'upgrade', pad: padIndex(t.pad) }); sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } if (upgradeTower(t, true)) { sfx('uiClick', t.x, t.z, .8); buzz(12); U.menu = null; return true; } deny(); return false; }
+  function doSell(t) { if (liveRecord()) { queuePlayerOp({ op: 'sell', pad: padIndex(t.pad) }); U.menu = null; return true; } if (sellTower(t)) { U.menu = null; return true; } return false; }
   function pickKind(kind) {
     touchInput();
     if (U.menu && U.menu.pad && !U.menu.pad.tower) { doBuild(U.menu.pad, kind); return; }

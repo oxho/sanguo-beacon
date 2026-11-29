@@ -71,7 +71,8 @@
       "sameSpeed": true,
       "fxOk": true,
       "seedDiffers": true,
-      "starsOk": true
+      "starsOk": true,
+      "matchesBaseline": true
     },
     "2": {
       "hash": "f60258faeddef96381004877ef894349dbf274780aad6509b3ff8b4d22e4760b",
@@ -144,7 +145,8 @@
       "sameSpeed": true,
       "fxOk": true,
       "seedDiffers": true,
-      "starsOk": true
+      "starsOk": true,
+      "matchesBaseline": true
     },
     "3": {
       "hash": "24935c37f4aa93b2b3fcd7079fbd399657002ad424f627f35d070748a2891990",
@@ -217,7 +219,8 @@
       "sameSpeed": true,
       "fxOk": true,
       "seedDiffers": true,
-      "starsOk": true
+      "starsOk": true,
+      "matchesBaseline": true
     }
   },
   "rng": {

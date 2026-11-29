@@ -9,7 +9,24 @@ const SAVE_BAK = 'sanguo-beacon.progress.bak';
 const RESUME_KEY = 'sanguo-beacon.resume';
 
 function defaultProgress(): Progress {
-  return { v: 1, stars: { '1': 0, '2': 0, '3': 0 }, unlocked: 1, muted: false, lastPlayedLevel: 1, savedAt: 0 };
+  return { v: 1, seq: 0, stars: { '1': 0, '2': 0, '3': 0 }, unlocked: 1, muted: false, lastPlayedLevel: 1, savedAt: 0 };
+}
+function progressBody(p: Progress): Record<string, unknown> {
+  return {
+    v: 1,
+    seq: p.seq || 0,
+    stars: { '1': p.stars['1'], '2': p.stars['2'], '3': p.stars['3'] },
+    unlocked: p.unlocked,
+    muted: p.muted,
+    lastPlayedLevel: p.lastPlayedLevel,
+    savedAt: p.savedAt,
+  };
+}
+function checksum(body: Record<string, unknown>): string {
+  const s = JSON.stringify(body);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(16);
 }
 function starNum(value: unknown): number | null {
   return value === 0 || value === 1 || value === 2 || value === 3 ? value : null;
@@ -25,17 +42,49 @@ function validProgress(value: unknown): value is Progress {
   if (typeof o.muted !== 'boolean') return false;
   if (o.lastPlayedLevel !== 1 && o.lastPlayedLevel !== 2 && o.lastPlayedLevel !== 3) return false;
   if (typeof o.savedAt !== 'number' || !Number.isFinite(o.savedAt)) return false;
+  if (o.seq !== undefined && (typeof o.seq !== 'number' || !Number.isFinite(o.seq))) return false;
+  if (typeof o.sum === 'string') {
+    const body = progressBody({
+      v: 1,
+      seq: typeof o.seq === 'number' ? o.seq : 0,
+      stars: { '1': stars['1'] as number, '2': stars['2'] as number, '3': stars['3'] as number },
+      unlocked: o.unlocked as number,
+      muted: o.muted as boolean,
+      lastPlayedLevel: o.lastPlayedLevel as number,
+      savedAt: o.savedAt,
+    });
+    if (checksum(body) !== o.sum) return false;
+  }
   return true;
 }
-function packProgress(p: Progress): string {
-  return JSON.stringify({
+function asProgress(o: Progress): Progress {
+  return {
     v: 1,
-    stars: { '1': p.stars['1'], '2': p.stars['2'], '3': p.stars['3'] },
-    unlocked: p.unlocked,
-    muted: p.muted,
-    lastPlayedLevel: p.lastPlayedLevel,
-    savedAt: p.savedAt,
-  });
+    seq: o.seq || 0,
+    stars: { '1': o.stars['1'], '2': o.stars['2'], '3': o.stars['3'] },
+    unlocked: o.unlocked,
+    muted: o.muted,
+    lastPlayedLevel: o.lastPlayedLevel,
+    savedAt: o.savedAt,
+  };
+}
+function packProgress(p: Progress): string {
+  const body = progressBody(p);
+  return JSON.stringify({ ...body, sum: checksum(body) });
+}
+function futureVersion(value: unknown): number | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = (value as { v?: unknown }).v;
+  return typeof v === 'number' && Number.isFinite(v) && v > 1 ? v : null;
+}
+function parkFuture(key: string, value: unknown): void {
+  const v = futureVersion(value);
+  if (v === null) return;
+  const park = SAVE_KEY + '.v' + v;
+  try { if (!localStorage.getItem(park)) localStorage.setItem(park, localStorage.getItem(key) || ''); } catch { noteSaveFailed(); }
+  G.saveWarn = '存档版本较新，未覆盖';
+  const toast = document.getElementById('shell-toast');
+  if (toast) { toast.textContent = '存档版本较新，未覆盖'; toast.hidden = false; }
 }
 function noteSaveFailed(): void {
   G.saveWarn = '进度可能无法保存';
@@ -52,37 +101,56 @@ function readStored(key: string): unknown {
 }
 function loadProgress(): Progress {
   try {
+    const found: Progress[] = [];
     for (const key of [SAVE_KEY, SAVE_BAK, SAVE_TMP]) {
       let parsed: unknown = null;
       try { parsed = readStored(key); } catch { parsed = null; }
-      if (validProgress(parsed)) {
-        return {
-          v: 1,
-          stars: { '1': parsed.stars['1'], '2': parsed.stars['2'], '3': parsed.stars['3'] },
-          unlocked: parsed.unlocked,
-          muted: parsed.muted,
-          lastPlayedLevel: parsed.lastPlayedLevel,
-          savedAt: parsed.savedAt,
-        };
-      }
+      if (futureVersion(parsed) !== null) { parkFuture(key, parsed); continue; }
+      if (validProgress(parsed)) found.push(asProgress(parsed));
     }
+    if (!found.length) return defaultProgress();
+    found.sort((a, b) => (b.seq || 0) - (a.seq || 0) || b.savedAt - a.savedAt);
+    return found[0];
   } catch {
     noteSaveFailed();
   }
   return defaultProgress();
 }
-function saveProgress(p: Progress): void {
+function saveBlockedByFuture(): boolean {
   try {
-    const text = packProgress(p);
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as unknown;
+    if (futureVersion(parsed) === null) return false;
+    parkFuture(SAVE_KEY, parsed);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function saveProgress(p: Progress): void {
+  if (saveBlockedByFuture()) return;
+  try {
+    let seq = p.seq || 0;
+    for (const key of [SAVE_KEY, SAVE_BAK, SAVE_TMP]) {
+      try {
+        const parsed = readStored(key);
+        if (validProgress(parsed)) seq = Math.max(seq, parsed.seq || 0);
+      } catch { /* unreadable slot is not a newer save */ }
+    }
+    const next = asProgress(p);
+    next.seq = seq + 1;
+    const text = packProgress(next);
     const prev = localStorage.getItem(SAVE_KEY);
     localStorage.setItem(SAVE_TMP, text);
     localStorage.setItem(SAVE_KEY, text);
     if (prev) {
       try {
         const old = JSON.parse(prev) as unknown;
-        if (validProgress(old)) localStorage.setItem(SAVE_BAK, packProgress(old));
+        if (validProgress(old)) localStorage.setItem(SAVE_BAK, packProgress(asProgress(old)));
       } catch { /* previous primary was not a usable snapshot */ }
     }
+    p.seq = next.seq;
   } catch {
     noteSaveFailed();
   }
@@ -144,6 +212,8 @@ function startCampaignLevel(id: number, opt?: { seed?: number; fxSeed?: number; 
   G.logicTick = 0;
   G.waveStats = [];
   G.replayOps = opt && opt.ops ? opt.ops.slice().sort((a, b) => a.tick - b.tick) : null;
+  G.pendingOps = [];
+  G.record = [];
   G.opLog = [];
   G.result = null;
   G.speed = 1;

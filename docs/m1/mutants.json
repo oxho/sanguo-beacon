@@ -1,0 +1,19 @@
+{
+  "m1-mathrandom": {
+    "caught": true,
+    "hash": "de4b1d675097be81c9b84a54648aa727f0139cabd5684b5b5eda78d1105fbd8f"
+  },
+  "m2-fxstream": {
+    "caught": true,
+    "hash": "5b9daf636d0902ca8f032a6529448ecb7c9826898e524d8ef2e982da0738da60"
+  },
+  "m3-framedt": {
+    "caught": true,
+    "hash": "e611aee1c203adce4129cec056de9cf2a2ec9617d3eae1d348435aa1d5d17913"
+  },
+  "m4-present": {
+    "caught": true,
+    "hash": "dd77c9957f939c6d431382f7332d765442035b2679cac1bc36277d3b96e7070a"
+  },
+  "ok": true
+}

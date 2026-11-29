@@ -1,11 +1,35 @@
 {
   "shots": [
-    "docs/m1/levels-1280x800.png",
-    "docs/m1/about-1280x800.png",
-    "docs/m1/settle-1280x800.png",
-    "docs/m1/levels-390x844.png",
-    "docs/m1/about-390x844.png",
-    "docs/m1/settle-390x844.png"
+    {
+      "name": "levels-1280x800.png",
+      "bytes": 24561,
+      "sha256": "47335664cd3efc5a27407ee4e94942363aba11b61ee1848887665be9d951f540"
+    },
+    {
+      "name": "about-1280x800.png",
+      "bytes": 62547,
+      "sha256": "4c6764c3632de02aebad9a44d720109d3cbe59f6076687bf091d9e19ec12953b"
+    },
+    {
+      "name": "settle-1280x800.png",
+      "bytes": 886732,
+      "sha256": "d09e48722c5f78ddb7b57ad98099338d3ab2d3aee17fb69f3eb8067e3804fa84"
+    },
+    {
+      "name": "levels-390x844.png",
+      "bytes": 21263,
+      "sha256": "0258147f75e9808999a52537279ca6d33588ea6db00e979532d44705f90c00a4"
+    },
+    {
+      "name": "about-390x844.png",
+      "bytes": 44862,
+      "sha256": "e8fd378be17e7fa66c16085fb079db861332b9734e791be3f6b8ce149b1f972a"
+    },
+    {
+      "name": "settle-390x844.png",
+      "bytes": 223522,
+      "sha256": "7f53b2403498a5c29cb840a6415b5943155e1afb738adce3ceae856f7f33982b"
+    }
   ],
   "sizes": {
     "1280x800": {
@@ -43,7 +67,7 @@
         ]
       },
       "about": {
-        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\ncinderwatch 与本作改动（MIT）\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including this copyright and permission notice.\n\nthree.js r170（MIT）\nCopyright (c) 2010-2024 three.js authors\nthree.js r170 is licensed under the MIT License. The same permission grant applies: use, copy, modify, merge, publish, distribute, sublicense, and/or sell, provided the copyright and permission notice are included.\n返回",
+        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\nMIT License\n\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nthree.js r170\n\nThe MIT License\n\nCopyright (c) 2010-2024 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n返回",
         "href": "https://github.com/kevintngo/cinderwatch"
       },
       "requests": [],
@@ -84,7 +108,7 @@
         ]
       },
       "about": {
-        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\ncinderwatch 与本作改动（MIT）\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software to deal in the Software without restriction, including the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including this copyright and permission notice.\n\nthree.js r170（MIT）\nCopyright (c) 2010-2024 three.js authors\nthree.js r170 is licensed under the MIT License. The same permission grant applies: use, copy, modify, merge, publish, distribute, sublicense, and/or sell, provided the copyright and permission notice are included.\n返回",
+        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\nMIT License\n\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nthree.js r170\n\nThe MIT License\n\nCopyright (c) 2010-2024 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n返回",
         "href": "https://github.com/kevintngo/cinderwatch"
       },
       "requests": [],

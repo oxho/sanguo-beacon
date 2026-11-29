@@ -73,10 +73,22 @@ const LOGIC_DT = 1 / 30;
 const _mm = new THREE.Matrix4(), _mq = new THREE.Quaternion(), _mv = new THREE.Vector3(), _ms = new THREE.Vector3(1, 1, 1), _torch = [];
 let _logicAcc = 0;
 function battleLive() { return G.phase === 'play' || G.phase === 'defeat' || G.phase === 'clear' || G.phase === 'result'; }
+function snapActor(e) {
+  if (!e || e.x === undefined) return;
+  e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw || 0; e.pph = e.ph || 0;
+}
+function snapshotActors() {
+  for (const m of G.mons) snapActor(m);
+  for (const f of G.men) snapActor(f);
+  for (const a of G.arrows) snapActor(a);
+  for (const s of G.shells) snapActor(s);
+  for (const t of G.towers) if (t.gunYaw !== undefined) t.pyaw = t.gunYaw;
+}
 function simTick(dt) {
   G.slowmo = Math.max(0, G.slowmo - dt);
   G.t += dt; SH.uTime.value = G.t;
   if (!G.B || G.phase !== 'play') { updatePhase(dt); return; }
+  snapshotActors();
   updateWaves(dt); aiThink(dt);
   for (const t of G.towers) if (t.alive) t.update(dt);
   updateUnits(dt);
@@ -96,10 +108,28 @@ function applyReplayOp(op) {
   else if (op.op === 'auto') { UI.setManual(!op.on); ok = (UI.manual === !op.on); }
   G.opLog.push({ tick: G.logicTick, op: op.op, pad: op.pad, kind: op.kind, on: op.on, ok });
 }
+function takeOps(list) {
+  if (!list) return;
+  while (list.length && list[0].tick <= G.logicTick) { const op = list.shift(); if (op.tick === G.logicTick) applyReplayOp(op); }
+}
+function queuePlayerOp(op) {
+  if (G.replayOps || G.finished) return false;
+  if (!G.pendingOps) G.pendingOps = [];
+  if (!G.record) G.record = [];
+  const rec = { tick: G.logicTick + 1, op: op.op, pad: op.pad, kind: op.kind, on: op.on };
+  if (G.pendingOps.some(p => p.tick === rec.tick && p.op === rec.op && p.pad === rec.pad && p.kind === rec.kind)) return false;
+  G.pendingOps.push(rec);
+  G.record.push({ tick: rec.tick, op: rec.op, pad: rec.pad, kind: rec.kind, on: rec.on });
+  return true;
+}
+function exportReplay() {
+  const ops = (G.record || []).map(o => ({ tick: o.tick, op: o.op, pad: o.pad, kind: o.kind, on: o.on }));
+  return JSON.stringify({ v: 1, level: G.campaign ? G.campaign.id : 1, ops });
+}
 function runLogicTick() {
   G.logicTick++;
-  const ops = G.replayOps;
-  if (ops) while (ops.length && ops[0].tick <= G.logicTick) { const op = ops.shift(); if (op.tick === G.logicTick) applyReplayOp(op); }
+  takeOps(G.replayOps);
+  takeOps(G.pendingOps);
   simTick(LOGIC_DT);
 }
 function runTicks(n) {
@@ -165,6 +195,12 @@ function present(frameDt) {
   for (const a of G.arrows) _torch.push(a);
   updateTorchLights(vis, _torch, CAM.x, CAM.z);
   collectMistLights();
+    if (live) {
+      for (const a of G.arrows) { const P = pose3(a); KIT.arrow.put(arrowMatrix(P.x, P.y, P.z, a.dx || 0, a.dy || 0, a.dz || 1), 0, null); }
+      for (const s of G.shells) { const P = pose3(s); _tm.compose(_tv.set(P.x, P.y, P.z), _tq.setFromAxisAngle(_tz, (s.t || 0) * 9), _ts.set(1, 1, 1)); KIT.shell.put(_tm, 0, null); }
+      const al = G.renderAlpha;
+      if (al != null) for (const t of G.towers) if (t.carriage && t.pyaw !== undefined && t.gunYaw !== undefined) t.carriage.rotation.y = t.pyaw + angDiff(t.pyaw, t.gunYaw) * al - t.yaw;
+    }
   endParts(); endFX();
   UI.update(frameDt);
   if (AU.ready) { let lit = 0; for (const t of G.towers) if (t.alive && t.em.on > .5 && t.kind !== 'spire') lit++; AU.setAmbience(sat((.3 + lit * .06) * LT.beaconOn + .05), sat((G.phase === 'play' ? .5 : .85) * B.bio.wind), G.bossAlive && G.phase === 'play' ? 1 : 0); AU.update(frameDt); }
@@ -182,20 +218,28 @@ function consumeLogic(frameDt) {
   if (guard >= 8) _logicAcc = 0;
 }
 
+function frameStep(rawSeconds, speed) {
+  const frameDt = Math.min(.05, Math.max(.001, rawSeconds));
+  R.frameDt = frameDt;
+  const prevSpeed = G.speed;
+  if (speed) G.speed = speed;
+  if (G.mode === 'battle' && G.B && !G.paused && !G.finished) consumeLogic(frameDt);
+  else if (G.B) { updateCamera(frameDt); UI.update(frameDt); }
+  G.renderAlpha = sat(_logicAcc / LOGIC_DT);
+  if (G.B) { R.fade = Math.min(1, R.fade + frameDt * 1.6); present(frameDt); }
+  const alpha = G.renderAlpha;
+  G.renderAlpha = null;
+  if (speed) G.speed = prevSpeed;
+  return { tick: G.logicTick, alpha, frameDt };
+}
 let _last = 0, _fpsAcc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12;
 function frame(now) {
   requestAnimationFrame(frame);
   if (G.contextLost) return;
-  if (now - _last < 10.5 && _last) return;
   const raw = _last ? (now - _last) / 1000 : LOGIC_DT;
   _last = now;
-  const frameDt = Math.min(.05, Math.max(.001, raw));
-  R.frameDt = frameDt;
   if (G.mode === 'battle' && G.B) {
-    if (!G.paused && !G.finished) consumeLogic(frameDt);
-    else { updateCamera(frameDt); UI.update(frameDt); }
-    R.fade = Math.min(1, R.fade + frameDt * 1.6);
-    present(frameDt);
+    frameStep(raw);
     applyCamera(); renderFrame(); UI.draw();
   }
   if (document.hidden || raw > .25) { _fpsAcc = 0; _frames = 0; return; }
@@ -214,6 +258,16 @@ function frame(now) {
   }
 }
 
+function noteContextLoss() {
+  const KEY = 'sanguo-beacon.ctxloss';
+  let rec = { n: 0, t: 0 };
+  try { const raw = sessionStorage.getItem(KEY); if (raw) rec = JSON.parse(raw); } catch (err) { rec = { n: 0, t: 0 }; }
+  const now = Date.now();
+  if (!rec || typeof rec.n !== 'number' || now - (rec.t || 0) > 60000) rec = { n: 0, t: now };
+  rec.n += 1; rec.t = now;
+  try { sessionStorage.setItem(KEY, JSON.stringify({ n: rec.n, t: rec.t })); } catch (err) { /* the in-page limit still applies */ }
+  return rec.n;
+}
 function boot() {
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !HASH.noscale) R.quality = .85;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FX.shakeK = .25;
@@ -232,12 +286,14 @@ function boot() {
     e.preventDefault();
     G.paused = true;
     G.contextLost = true;
+    const n = noteContextLoss();
+    if (n >= 2) { showContextRetry(); return; }
     showInterrupt('画面中断，正在恢复…');
-    try { sessionStorage.setItem('sanguo-beacon.resume', JSON.stringify({ reason: 'contextlost', level: G.campaign ? G.campaign.id : 1 })); } catch (err) { noteSaveFailed(); }
+    if (G.mode === 'battle') { try { sessionStorage.setItem('sanguo-beacon.resume', JSON.stringify({ reason: 'contextlost', level: G.campaign ? G.campaign.id : 1 })); } catch (err) { noteSaveFailed(); } }
     reloading = true;
     location.reload();
   });
-  R.canvas.addEventListener('webglcontextrestored', () => { if (!reloading) location.reload(); });
+  R.canvas.addEventListener('webglcontextrestored', () => { if (!reloading && !G.contextLost) location.reload(); });
   document.addEventListener('visibilitychange', () => { AU.setPaused(document.hidden); UI.dropTouches(); if (!document.hidden) { _last = performance.now(); UI.keepAwake(); } });
   window.addEventListener('blur', () => UI.dropTouches());
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => setTimeout(resizeRenderer, 60));
@@ -250,7 +306,8 @@ function boot() {
   }
   window.__cw = {
     G, R, CAM, UI, LT, FX, AI, PX, MON, step, simTick, present, setPhase, spawnMonster, hitMonster, MAT, LOGIC_DT, resizeRenderer,
-    runLogicTick, runTicks, simulate, combatDigest, starsFor, startLevel: startCampaignLevel, loadProgress, saveProgress,
+    runLogicTick, runTicks, simulate, frameStep, combatDigest, starsFor, startLevel: startCampaignLevel, loadProgress, saveProgress,
+    queuePlayerOp, exportReplay,
     tick(dt, render) { R.frameDt = LOGIC_DT; runLogicTick(); R.fade = 1; if (render && G.B) { present(LOGIC_DT); applyCamera(); renderFrame(); UI.draw(); } },
   };
   initShell();

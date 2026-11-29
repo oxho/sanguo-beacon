@@ -5,3 +5,7 @@ tools/shots/
 clips/
 node_modules/
 dist/
+docs/**/shots/
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg

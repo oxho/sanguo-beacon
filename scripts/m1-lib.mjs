@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,6 +8,7 @@ import { chromium } from 'playwright';
 export const ROOT = process.cwd();
 export const DIST = path.join(ROOT, 'dist', 'index.html');
 export const OUT = path.join(ROOT, 'docs', 'm1');
+export const SHOTS = path.join(OUT, 'shots');
 
 export function build() {
   const run = spawnSync('npx', ['vite', 'build'], { cwd: ROOT, stdio: 'inherit' });
@@ -39,6 +41,14 @@ export async function openGame(browser, { width = 1280, height = 800 } = {}) {
   return { context, page, errors };
 }
 
+export function shotPath(name) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  return path.join(SHOTS, name);
+}
+export function fileHash(file) {
+  const buf = fs.readFileSync(file);
+  return { bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') };
+}
 export function writeJson(name, data) {
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, name), JSON.stringify(data, null, 2) + '\n');

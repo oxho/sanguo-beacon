@@ -1,8 +1,24 @@
 {
   "shots": [
-    "docs/m1/settle-win-1280x800.png",
-    "docs/m1/settle-lose-390x844.png"
+    {
+      "name": "settle-win-1280x800.png",
+      "bytes": 879170,
+      "sha256": "b64f59fdc28fe557b74e11f4eaafbaa01f836257463c197566a9ac33edf35414"
+    },
+    {
+      "name": "settle-lose-390x844.png",
+      "bytes": 220143,
+      "sha256": "c3cb6f0fe4781a2d7f77acb8065ef368ad5bde94891da2ee5dd881f9e151cf58"
+    }
   ],
+  "slots": {
+    "newestSeq": 3,
+    "newestTime": 3,
+    "corruptMain": 3,
+    "loadedStars": 0,
+    "keptV2": true,
+    "parked": true
+  },
   "win": {
     "result": {
       "result": "win",
@@ -13,12 +29,14 @@
     },
     "shell": true,
     "title": "胜利",
-    "raw": "{\"v\":1,\"stars\":{\"1\":2,\"2\":0,\"3\":0},\"unlocked\":2,\"muted\":false,\"lastPlayedLevel\":1,\"savedAt\":1795963230247}",
+    "raw": "{\"v\":1,\"seq\":1,\"stars\":{\"1\":2,\"2\":0,\"3\":0},\"unlocked\":2,\"muted\":false,\"lastPlayedLevel\":1,\"savedAt\":1795965297044,\"sum\":\"bbab2d00\"}",
     "keys": [
       "lastPlayedLevel",
       "muted",
       "savedAt",
+      "seq",
       "stars",
+      "sum",
       "unlocked",
       "v"
     ],
@@ -35,15 +53,16 @@
   },
   "fromBak": {
     "v": 1,
+    "seq": 2,
     "stars": {
       "1": 2,
       "2": 0,
       "3": 0
     },
     "unlocked": 2,
-    "muted": false,
+    "muted": true,
     "lastPlayedLevel": 1,
-    "savedAt": 1795963230247
+    "savedAt": 1
   },
   "defeatKeepsStars": {
     "result": "lose",

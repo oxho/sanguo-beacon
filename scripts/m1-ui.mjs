@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { build, launch, openGame, writeJson, OUT } from './m1-lib.mjs';
+import { build, launch, openGame, writeJson, shotPath, fileHash } from './m1-lib.mjs';
 
 const WIN_OPS = [
   { tick: 5, op: 'build', pad: 0, kind: 'archer' },
@@ -17,10 +17,9 @@ const WIN_OPS = [
 ];
 
 async function shot(page, name) {
-  const file = path.join(OUT, name);
-  fs.mkdirSync(OUT, { recursive: true });
+  const file = shotPath(name);
   await page.screenshot({ path: file });
-  return path.relative(process.cwd(), file);
+  return { name, ...fileHash(file) };
 }
 
 async function main() {

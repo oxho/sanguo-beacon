@@ -26,7 +26,7 @@ npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 
 用浏览器直接打开 `dist/index.html`（`file://`）即可玩。网页托管方式（GitHub Pages 或只发 zip）待定，本仓库没有部署脚本。
 
-`tools/build.py` 仍按原作方式拼接 `src/shell.html`。在当前源码上它应和 `npm run build` 写出同一份 HTML（根目录的 `index.html` 只是这条兼容路径的产物，正式产物是 `dist/index.html`）。
+`tools/build.py` 已废弃。它只拼接 `src/*.js`，不会编译 `src/*.ts`，不能用来打当前的游戏。正式产物只走 `npm run build`，输出 `dist/index.html`。
 
 ## 源码怎么放
 
@@ -43,4 +43,4 @@ npm run check:repro
 npm run check:m1
 ```
 
-`npm run check:m1` 跑 `scripts/m1-replay.mjs`、`m1-save.mjs`、`m1-context.mjs`、`m1-ui.mjs`，结果在 `docs/m1/`。M0 的等价脚本还在 `scripts/m0-check-equiv.mjs`，也留在 M0 分支上。规则壳改了循环之后，它和现在的产物对不上是预期的，M1 的基准是带逻辑帧号的回放。
+`npm run check:m1` 用固定种子混合 1/30、1/60、1/120、拖帧和抖动，并且每帧调用 `present()`。渲染在逻辑坐标之间按剩余时间插值，120 Hz 不再被 10.5 ms 跳帧压到 60 fps。`npm run check:m1:mutants` 会在临时副本里注入四类错误，确认回放能抓住渲染层改战斗状态。结果写在 `docs/m1/`。截图生成到 `docs/m1/shots/`（不入库），仓库里只留哈希。M0 的等价脚本还在 `scripts/m0-check-equiv.mjs`，也留在 M0 分支上。规则壳改了循环之后，它和现在的产物对不上是预期的，M1 的基准是带逻辑帧号的回放。

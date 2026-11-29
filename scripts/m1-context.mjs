@@ -2,9 +2,8 @@
  * A21: earn a star, enter a battle, lose the WebGL context, expect a reload into level select.
  *   node scripts/m1-context.mjs
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { build, launch, openGame, writeJson, OUT } from './m1-lib.mjs';
+import { pathToFileURL } from 'node:url';
+import { build, launch, openGame, writeJson, shotPath, fileHash, DIST } from './m1-lib.mjs';
 
 const WIN_OPS = [
   { tick: 5, op: 'build', pad: 0, kind: 'archer' },
@@ -61,14 +60,40 @@ async function main() {
           resumeLeft: sessionStorage.getItem('sanguo-beacon.resume'),
         };
       });
-      const file = path.join(OUT, 'context-' + size.name + '.png');
-      fs.mkdirSync(OUT, { recursive: true });
+      const file = shotPath('context-' + size.name + '.png');
       await page.screenshot({ path: file });
       const ignored = opened.errors.filter(e => /context lost/i.test(e));
       const unexpected = opened.errors.filter(e => !/context lost/i.test(e));
-      report[size.name] = { before, mid, after, unexpected, ignored, shot: path.relative(process.cwd(), file) };
+      report[size.name] = { before, mid, after, unexpected, ignored, shot: { name: 'context-' + size.name + '.png', ...fileHash(file) } };
       await opened.context.close();
     }
+    const looped = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    let loads = 0;
+    await looped.addInitScript(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, opts) {
+        const gl = orig.call(this, type, opts);
+        if (gl && /webgl/.test(String(type)) && !this.__loseHook) {
+          this.__loseHook = 1;
+          setTimeout(() => { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }, 800);
+        }
+        return gl;
+      };
+    });
+    const loopPage = await looped.newPage();
+    loopPage.on('load', () => { loads += 1; });
+    await loopPage.goto(pathToFileURL(DIST).href);
+    await loopPage.waitForFunction(() => {
+      const btn = document.getElementById('btn-context-retry');
+      return !!(btn && !btn.hidden && (btn.textContent || '').includes('点此重试'));
+    }, null, { timeout: 20000 });
+    await loopPage.waitForTimeout(3000);
+    report.limit = await loopPage.evaluate((n) => {
+      const btn = document.getElementById('btn-context-retry');
+      return { loads: n, text: btn ? btn.textContent : '', hidden: btn ? btn.hidden : true };
+    }, loads);
+    report.limit.loads = loads;
+    await looped.close();
   } finally {
     await browser.close();
   }
@@ -84,7 +109,7 @@ async function main() {
       && row.after.unlocked === 2
       && row.after.resumeLeft === null
       && row.unexpected.length === 0;
-  });
+  }) && report.limit && report.limit.loads === 2 && report.limit.hidden === false && String(report.limit.text).includes('点此重试');
   report.ok = ok;
   writeJson('context.json', report);
   console.log(JSON.stringify(report, null, 2).slice(0, 2500));
