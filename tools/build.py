@@ -36,6 +36,8 @@ def game():
 
 
 def main():
+    sys.stderr.write('tools/build.py 已废弃：它只拼接 src/*.js，不会编译 src/*.ts，打出来的页面缺关卡代码。请用 npm run build。\n')
+    return 2
     shell = open(os.path.join(ROOT, 'src', 'shell.html'), encoding='utf-8').read()
     html = shell.replace('/*__THREE__*/', three_classic()).replace('/*__GAME__*/', game())
     outs = [os.path.join(ROOT, 'index.html')] + sys.argv[1:]
@@ -46,4 +48,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

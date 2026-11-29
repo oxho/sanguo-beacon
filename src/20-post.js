@@ -215,7 +215,16 @@ function fsPass(mat, target) {
 }
 
 const _ivp = new THREE.Matrix4();
+function glContextLost() {
+  if (G.contextLost) return true;
+  try {
+    const gl = R.renderer && R.renderer.getContext && R.renderer.getContext();
+    if (!gl) return true;
+    return !!(gl.isContextLost && gl.isContextLost());
+  } catch (err) { return true; }
+}
 function renderFrame() {
+  if (glContextLost()) return;
   const r = R.renderer, M = R.mats, T = R.rt, cam = R.cam;
   r.info.reset();
   scheduleShadows(G.phase === 'crumble' || G.phase === 'rise');

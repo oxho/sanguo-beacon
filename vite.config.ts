@@ -43,7 +43,7 @@ export default defineConfig({
     modulePreload: false,
     reportCompressedSize: false,
     rollupOptions: {
-      input: path.resolve(root, 'src/entry.ts'),
+      input: path.resolve(root, 'scripts/vite-entry.ts'),
       onwarn(warning, warn) {
         if (typeof warning.message === 'string' && warning.message.includes('empty chunk')) return;
         warn(warning);

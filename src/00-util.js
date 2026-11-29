@@ -9,6 +9,12 @@ const easeIn = t => { t = sat(t); return t * t * t; };
 const easeInOut = t => { t = sat(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 const easeOutBack = t => { t = sat(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 function angDiff(a, b) { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; }
+function pose3(e) {
+  const a = G.renderAlpha;
+  if (a == null || e.px === undefined) return { x: e.x, y: e.y, z: e.z, yaw: e.yaw || 0, ph: e.ph || 0 };
+  const yaw0 = e.pyaw || 0, py = e.py === undefined ? e.y : e.py, pz = e.pz === undefined ? e.z : e.pz, pph = e.pph || 0;
+  return { x: e.px + (e.x - e.px) * a, y: py + (e.y - py) * a, z: pz + (e.z - pz) * a, yaw: yaw0 + angDiff(yaw0, e.yaw || 0) * a, ph: pph + ((e.ph || 0) - pph) * a };
+}
 function angDamp(a, b, l, dt) { return a + angDiff(a, b) * (1 - Math.exp(-l * dt)); }
 
 function makeRng(seed) {
@@ -21,8 +27,18 @@ function makeRng(seed) {
   f.chance = p => f() < p;
   return f;
 }
-const rnd = makeRng(0xC1DE5);
-const rr = (a, b) => a + (b - a) * rnd();
+// Two streams. rnd/rr default to the effect stream so a missed call site cannot
+// change combat. Anything that changes the simulation uses rndB/rrB.
+let _rngB = makeRng(0xC1DE5);
+let _rngFx = makeRng(0xF17E51);
+function rndB() { return _rngB(); }
+function rrB(a, b) { return a + (b - a) * rndB(); }
+function rndFx() { return _rngFx(); }
+function rrFx(a, b) { return a + (b - a) * rndFx(); }
+function rnd() { return rndFx(); }
+function rr(a, b) { return rrFx(a, b); }
+function resetCombatRng(seed) { _rngB = makeRng((seed >>> 0) || 1); }
+function resetFxRng(seed) { _rngFx = makeRng((((seed >>> 0) ^ 0xF17E51) >>> 0) || 1); }
 
 function h2(x, y, s) {
   let h = (Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(s | 0, 0x9e3779b1)) | 0;

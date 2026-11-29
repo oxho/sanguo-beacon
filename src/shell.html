@@ -5,10 +5,10 @@ Copyright (c) 2026 oxho
 Copyright (c) 2010-2024 three.js authors (three.js r170)
 -->
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>Cinderwatch</title>
+<title>三国烽火</title>
 <meta name="description" content="Cinderwatch: a self-playing 3D isometric tower defense in a single HTML file.">
 <meta id="vp" name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#020308">
@@ -21,6 +21,21 @@ Copyright (c) 2010-2024 three.js authors (three.js r170)
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23090b11'/%3E%3Cpath d='M7 2h2v2h1v2h1v2h1v3h-1v2H9v1H7v-1H5v-2H4V8h1V6h1V4h1z' fill='%23ff8a3c'/%3E%3Cpath d='M7 7h2v2h1v2H9v1H7v-1H6V9h1z' fill='%23ffe2a0'/%3E%3C/svg%3E">
 <style>
 html,body{position:fixed;left:0;top:0;right:0;bottom:0;margin:0;width:100%;height:100%;background:#020308;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#shell{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,3,8,.72);color:#efe4cd;font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif}
+#shell[hidden]{display:none !important}
+.panel[hidden]{display:none !important}
+.panel{width:min(460px,100%);display:flex;flex-direction:column;gap:8px;padding:20px;background:rgba(9,11,17,.94);border:1px solid #5d4c35;border-radius:12px}
+.panel h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.08em}
+.panel p{margin:0;font-size:16px;line-height:1.5}
+.panel button,.level-btn{min-height:48px;min-width:48px;padding:10px 16px;border:1px solid #e8b04a;border-radius:8px;background:#1a140c;color:#efe4cd;font:600 18px/1.3 "Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;text-align:center}
+.panel button:disabled{opacity:.4}
+.level-btn{text-align:left;width:100%}
+.level-btn.is-hi{outline:3px solid #ff8a3c}
+#level-list{display:flex;flex-direction:column;gap:8px}
+.license{max-height:38vh;overflow:auto;white-space:pre-wrap;text-align:left;font-size:14px;line-height:1.45;color:#d9d0bc}
+.panel a{color:#ffd9a8}
+#shell-toast,#shell-interrupt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:8;max-width:min(440px,calc(100% - 24px));padding:12px 16px;background:#3a120c;color:#ffe2a0;border:1px solid #e5553c;border-radius:8px;font:600 16px/1.4 "Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+#shell-toast[hidden],#shell-interrupt[hidden]{display:none !important}
 body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #hud{pointer-events:none}
@@ -33,7 +48,36 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="safe"></div>
-<div id="load">Cinderwatch<br><small>Lighting the beacon</small></div>
+<div id="load">三国烽火<br><small>点亮烽火</small></div>
+<div id="shell" hidden>
+  <section id="shell-title" class="panel">
+    <h1>三国烽火</h1>
+    <p>汉军守烽火台。开始后选择关卡。</p>
+    <button type="button" id="btn-start">开始</button>
+    <button type="button" id="btn-about">关于</button>
+  </section>
+  <section id="shell-levels" class="panel" hidden>
+    <h1>关卡选择</h1>
+    <p id="shell-notice" hidden></p>
+    <div id="level-list"></div>
+    <button type="button" id="btn-levels-about">关于</button>
+  </section>
+  <section id="shell-result" class="panel" hidden>
+    <h1 id="result-title">胜利</h1>
+    <p id="result-body"></p>
+    <button type="button" id="btn-retry">重打</button>
+    <button type="button" id="btn-next">下一关</button>
+    <button type="button" id="btn-back">关卡选择</button>
+  </section>
+  <section id="shell-about" class="panel" hidden>
+    <h1>关于</h1>
+    <p>基于 <a href="https://github.com/kevintngo/cinderwatch">kevintngo/cinderwatch</a>（MIT）改造。</p>
+    <div id="about-license" class="license"></div>
+    <button type="button" id="btn-about-back">返回</button>
+  </section>
+</div>
+<div id="shell-toast" hidden>进度可能无法保存</div>
+<div id="shell-interrupt" hidden><span id="shell-interrupt-text">画面中断，正在恢复…</span> <button type="button" id="btn-context-retry" hidden>点此重试</button></div>
 <script>/*__THREE__*/</script>
 <script>/*__GAME__*/</script>
 </body>

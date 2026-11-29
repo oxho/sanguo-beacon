@@ -1,0 +1,119 @@
+{
+  "shots": [
+    {
+      "name": "levels-1280x800.png",
+      "bytes": 24561,
+      "sha256": "47335664cd3efc5a27407ee4e94942363aba11b61ee1848887665be9d951f540"
+    },
+    {
+      "name": "about-1280x800.png",
+      "bytes": 62547,
+      "sha256": "4c6764c3632de02aebad9a44d720109d3cbe59f6076687bf091d9e19ec12953b"
+    },
+    {
+      "name": "settle-1280x800.png",
+      "bytes": 886732,
+      "sha256": "d09e48722c5f78ddb7b57ad98099338d3ab2d3aee17fb69f3eb8067e3804fa84"
+    },
+    {
+      "name": "levels-390x844.png",
+      "bytes": 21263,
+      "sha256": "0258147f75e9808999a52537279ca6d33588ea6db00e979532d44705f90c00a4"
+    },
+    {
+      "name": "about-390x844.png",
+      "bytes": 44862,
+      "sha256": "e8fd378be17e7fa66c16085fb079db861332b9734e791be3f6b8ce149b1f972a"
+    },
+    {
+      "name": "settle-390x844.png",
+      "bytes": 223522,
+      "sha256": "7f53b2403498a5c29cb840a6415b5943155e1afb738adce3ceae856f7f33982b"
+    }
+  ],
+  "sizes": {
+    "1280x800": {
+      "glyph": {
+        "font": "700 28px \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", \"WenQuanYi Micro Hei\", sans-serif",
+        "han": 28,
+        "missing": 28,
+        "latin": 24.36328125,
+        "ink": 644,
+        "title": "三国烽火",
+        "btnW": 460,
+        "btnH": 48,
+        "boxW": 460
+      },
+      "levels": {
+        "text": [
+          {
+            "t": "第1关 虎牢关  无星",
+            "w": 460,
+            "h": 48,
+            "disabled": false
+          },
+          {
+            "t": "第2关 辽东雪原（锁定）",
+            "w": 460,
+            "h": 48,
+            "disabled": true
+          },
+          {
+            "t": "第3关 南中瘴泽（锁定）",
+            "w": 460,
+            "h": 48,
+            "disabled": true
+          }
+        ]
+      },
+      "about": {
+        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\nMIT License\n\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nthree.js r170\n\nThe MIT License\n\nCopyright (c) 2010-2024 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n返回",
+        "href": "https://github.com/kevintngo/cinderwatch"
+      },
+      "requests": [],
+      "errors": []
+    },
+    "390x844": {
+      "glyph": {
+        "font": "700 28px \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", \"WenQuanYi Micro Hei\", sans-serif",
+        "han": 28,
+        "missing": 28,
+        "latin": 24.36328125,
+        "ink": 644,
+        "title": "三国烽火",
+        "btnW": 316,
+        "btnH": 48,
+        "boxW": 316
+      },
+      "levels": {
+        "text": [
+          {
+            "t": "第1关 虎牢关  无星",
+            "w": 316,
+            "h": 48,
+            "disabled": false
+          },
+          {
+            "t": "第2关 辽东雪原（锁定）",
+            "w": 316,
+            "h": 48,
+            "disabled": true
+          },
+          {
+            "t": "第3关 南中瘴泽（锁定）",
+            "w": 316,
+            "h": 48,
+            "disabled": true
+          }
+        ]
+      },
+      "about": {
+        "text": "关于\n\n基于 kevintngo/cinderwatch（MIT）改造。\n\nMIT License\n\nCopyright (c) 2026 kevintngo\nCopyright (c) 2026 oxho\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nthree.js r170\n\nThe MIT License\n\nCopyright (c) 2010-2024 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n返回",
+        "href": "https://github.com/kevintngo/cinderwatch"
+      },
+      "requests": [],
+      "errors": []
+    }
+  },
+  "ok": true
+}

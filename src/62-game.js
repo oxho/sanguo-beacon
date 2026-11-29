@@ -3,6 +3,50 @@ Object.assign(G, {
   press: 1, bountyMul: 1, dmgMul: 1, waveKills: 0, waveLeaks: 0, leaks: 0, leakTypes: {}, slowmo: 0, bossDown: false,
   queue: [], waveT: 0, nextIn: 0, spawning: false, bossWave: false, bossAlive: false, k: 0, phaseT: 0, banner: null, started: false, timeScale: 1, trickle: 0, clearT: 0, paused: false, speed: 1, best: 0, seen: {},
 });
+// Everything a second start on the same page must not inherit.
+// Career counters G.run and G.best are not on this list.
+// Reset:
+//   G.t            flyer sway, guard spawn window, regen clock, idle aim
+//   G.slowmo       boss death stretch of the FX clock
+//   G.phaseT       phase timer
+//   G.trickle      boss-wave extra-spawn timer
+//   G.trickleN     how many extra boss-wave packs already spawned
+//   G.clearT       boss-clear timer
+//   G.waveT        spawn-queue clock
+//   G.bossAlive    boss still on the field
+//   G.bossDown     boss already finished
+//   G.advance      endless-mode level bump
+//   G.started      battle-started latch
+//   G.timeScale    unused clock scale, pinned back to 1
+//   G.waveKills    kills counted toward the wave row
+//   G.waveLeaks    leaks counted toward the wave row
+//   G.slain        this battle's kill count
+//   G.seen         first-seen enemy tips
+//   G.hbars        leftover health-bar sprites
+//   G.renderAlpha  interpolation blend
+//   _logicAcc      via resetLogicClock(), so the next level does not inherit a partial frame
+function resetLevelState() {
+  G.t = 0;
+  G.slowmo = 0;
+  G.phaseT = 0;
+  G.trickle = 0;
+  G.trickleN = 0;
+  G.clearT = 0;
+  G.waveT = 0;
+  G.bossAlive = false;
+  G.bossDown = false;
+  G.advance = false;
+  G.started = false;
+  G.timeScale = 1;
+  G.waveKills = 0;
+  G.waveLeaks = 0;
+  G.slain = 0;
+  G.seen = {};
+  if (G.hbars) G.hbars.length = 0;
+  G.renderAlpha = null;
+  if (UI) { UI.msg = null; if (UI.tips) UI.tips.length = 0; }
+  resetLogicClock();
+}
 
 function waveNumber() { return G.level * 5 + (G.phase === 'rise' ? 1 : Math.max(1, G.k)); }
 const ROSTER = {
@@ -19,7 +63,7 @@ function waveMenu(k, level) {
   }
   return menu;
 }
-function bossType() { const b = G.B.bio.boss; return b[Math.floor(G.level / BIOMES.length) % b.length]; }
+function bossType() { if (G.campaign && G.campaign.boss) return G.campaign.boss; const b = G.B.bio.boss; return b[Math.floor(G.level / BIOMES.length) % b.length]; }
 function buildWave(k, level) {
   const q = [], boss = k === 5, lv = 1 + .25 * level;
   let budget = (34 + 25 * (k - 1)) * lv * G.press * (boss ? .7 : 1), heavy = 0, air = budget * .42;
@@ -28,27 +72,38 @@ function buildWave(k, level) {
   let t = .6;
   if (boss) q.push({ t: 2.2, type: bossType(), hpMul: (1 + .4 * level) * Math.pow(G.press, .4) });
   while (budget > 0) {
-    let r = rnd() * tot, type = 'skel'; for (const [ty, w] of menu) { r -= w; if (r <= 0) { type = ty; break; } }
+    let r = rndB() * tot, type = 'skel'; for (const [ty, w] of menu) { r -= w; if (r <= 0) { type = ty; break; } }
     let R = ROSTER[type];
     if (R[0] > budget + 5 || (R[0] >= 30 && heavy >= 1 + (level >> 1)) || (MON[type].fly && air <= 0)) { type = 'skel'; R = ROSTER.skel; }
     if (R[0] >= 30) heavy++;
-    const n = Math.floor(rr(R[1], R[2] + .999)), gap = R[3];
-    for (let i = 0; i < n && budget > 0; i++) { q.push({ t, type, hpMul }); t += gap * rr(.8, 1.25); budget -= R[0]; if (MON[type].fly) air -= R[0]; }
-    t += rr(1.1, 2.3) * (boss ? 1.5 : 1);
+    const n = Math.floor(rrB(R[1], R[2] + .999)), gap = R[3];
+    for (let i = 0; i < n && budget > 0; i++) { q.push({ t, type, hpMul }); t += gap * rrB(.8, 1.25); budget -= R[0]; if (MON[type].fly) air -= R[0]; }
+    t += rrB(1.1, 2.3) * (boss ? 1.5 : 1);
   }
   q.sort((a, b) => a.t - b.t);
   return q;
 }
 function startWave() {
-  G.k = G.k % 5 + 1; G.queue = buildWave(G.k, G.level); if (waveNumber() > G.best) { G.best = waveNumber(); try { localStorage.setItem('cinderwatch.best', '' + G.best); } catch (e) {} } G.waveT = 0; G.spawning = true; G.bossWave = G.k === 5; G.waveKills = 0; G.waveLeaks = 0; G.bossDown = false; G.trickle = 6; G.trickleN = 0;
+  if (G.campaign && G.k >= 5) return;
+  if (G.campaign && (G.k || G.waveLeaks || G.waveKills)) pushWaveStat();
+  G.k = G.k % 5 + 1; G.queue = buildWave(G.k, G.level); if (waveNumber() > G.best) G.best = waveNumber(); G.waveT = 0; G.spawning = true; G.bossWave = G.k === 5; G.waveKills = 0; G.waveLeaks = 0; G.bossDown = false; G.trickle = 6; G.trickleN = 0;
   sfx(G.bossWave ? 'hornBoss' : 'horn', G.B.cave.x, G.B.cave.z, 1.1);
   UI.banner(G.bossWave ? 'Wave ' + waveNumber() + ' · ' + MON[bossType()].name : 'Wave ' + waveNumber(), G.bossWave ? 3.6 : 2.2, G.bossWave);
 }
+function pushWaveStat() {
+  if (!G.campaign) return;
+  const row = { wave: G.k, leaks: G.waveLeaks, kills: G.waveKills, gold: G.gold, lives: G.lives };
+  const last = G.waveStats[G.waveStats.length - 1];
+  if (last && last.wave === G.k) { last.leaks = row.leaks; last.kills = row.kills; last.gold = row.gold; last.lives = row.lives; return; }
+  G.waveStats.push(row);
+}
 function endWave() {
   const l = G.waveLeaks;
-  if (l === 0) G.press *= 1.17; else if (l >= 6) G.press *= .8; else if (l >= 3) G.press *= .9;
-  if (G.lives <= 6) G.press *= .9;
-  G.press = clamp(G.press, .6, 2.2);
+  if (!G.campaign) {
+    if (l === 0) G.press *= 1.17; else if (l >= 6) G.press *= .8; else if (l >= 3) G.press *= .9;
+    if (G.lives <= 6) G.press *= .9;
+    G.press = clamp(G.press, .6, 2.2);
+  }
   G.gold += 24 + 9 * G.k + 10 * G.level;
 }
 function updateWaves(dt) {
@@ -64,7 +119,7 @@ function updateWaves(dt) {
       G.bossAlive = G.mons.some(m => m.def.boss && !m.dead);
       if (G.bossWave && G.bossAlive) {
         G.trickle -= dt;
-        if (G.trickle <= 0 && G.trickleN < 9) { G.trickleN++; G.trickle = rr(3.2, 4.6); const tm = waveMenu(5, G.level).filter(e => ROSTER[e[0]][0] < 13), ty = tm[Math.floor(rnd() * tm.length)][0], n = Math.max(1, Math.min(5, Math.round(8 / ROSTER[ty][0]))), hpMul = (1 + .5) * (1 + .22 * G.level); for (let i = 0; i < n; i++) G.queue.push({ t: G.waveT + i * .4, type: ty, hpMul }); }
+        if (G.trickle <= 0 && G.trickleN < 9) { G.trickleN++; G.trickle = rrB(3.2, 4.6); const tm = waveMenu(5, G.level).filter(e => ROSTER[e[0]][0] < 13), ty = tm[Math.floor(rndB() * tm.length)][0], n = Math.max(1, Math.min(5, Math.round(8 / ROSTER[ty][0]))), hpMul = (1 + .5) * (1 + .22 * G.level); for (let i = 0; i < n; i++) G.queue.push({ t: G.waveT + i * .4, type: ty, hpMul }); }
       } else { G.spawning = false; endWave(); G.nextIn = G.bossWave ? -1 : 6.5; G.clearT = 0; }
     }
   } else if (G.bossWave) {
@@ -146,6 +201,12 @@ function aiThink(dt) {
 }
 
 function setPhase(p) {
+  if (G.campaign && (p === 'clear' || p === 'defeat')) {
+    if (G.finished) return;
+    G.phase = 'result'; G.phaseT = 0; G.paused = true;
+    finishCampaign(p === 'clear' ? 'win' : 'lose');
+    return;
+  }
   G.phase = p; G.phaseT = 0;
   if (p === 'clear') { G.advance = true; UI.banner('The pass holds', 3.2, false); UI.closeMenu(); }
   if (p === 'defeat') { UI.banner('The beacon is out', 4.2, true); UI.closeMenu(); sfx('beaconOut', G.B.beacon.x, G.B.beacon.z, 1.2); fxEmbers(G.B.beacon.x, G.B.beacon.y, G.B.beacon.z, 60, .8); for (let i = 0; i < 14; i++) fxSmoke(G.B.beacon.x + rr(-.4, .4), G.B.beacon.y + rr(0, 1), G.B.beacon.z + rr(-.4, .4), rr(-.3, .3), rr(.8, 2), rr(-.3, .3), rr(2, 4), 1, 2, .2, .2, .22, .6, { drag: .5, rise: .2 }); }
@@ -187,9 +248,9 @@ function activateBoard(B, lit) {
 }
 function beginBattle(first) {
   const B = G.B;
-  G.lives = G.maxLives; G.gold = 300 + 80 * G.level; G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.think = .15; AI.wait = 0;
+  G.lives = G.campaign ? G.campaign.lives : G.maxLives; G.maxLives = G.lives; G.gold = G.campaign ? G.campaign.gold : 300 + 80 * G.level; G.bountyMul = 1 + .18 * G.level; G.dmgMul = 1.55 + .2 * G.level; G.press = G.campaign ? 1 : lerp(G.press, 1, .5); UI.goldShown = G.gold; G.k = 0; G.leaks = 0; G.leakTypes = {}; G.spawning = false; G.bossWave = false; G.nextIn = first ? .9 : 1.6; G.queue = []; AI.think = .15; AI.wait = 0;
   const n = 4 + Math.min(3, G.level);
-  for (let i = 0; i < n; i++) spawnMonster(i === n - 1 && G.level > 0 ? 'knight' : 'skel', { s: B.cave.s + 2.2 + i * 1.15, lat: rr(-.7, .7), hpMul: 1 + .22 * G.level });
+  for (let i = 0; i < n; i++) spawnMonster(i === n - 1 && G.level > 0 ? 'knight' : 'skel', { s: B.cave.s + 2.2 + i * 1.15, lat: rrB(-.7, .7), hpMul: 1 + .22 * G.level });
   G.phase = 'play'; G.phaseT = 0;
 }
 function updatePhase(dt) {
