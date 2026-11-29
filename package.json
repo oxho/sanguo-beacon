@@ -1,0 +1,25 @@
+{
+  "name": "sanguo-beacon",
+  "private": true,
+  "version": "0.0.0",
+  "description": "三国烽火 — single-file tower defense based on kevintngo/cinderwatch (MIT), built with Vite and TypeScript.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/check-notice.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "check:notice": "node scripts/check-notice.mjs",
+    "check:repro": "node scripts/check-repro.mjs",
+    "check:equiv": "node scripts/check-equiv.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "playwright": "^1.49.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}
