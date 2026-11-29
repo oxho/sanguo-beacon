@@ -49,7 +49,16 @@ async function main() {
       const loaded = __cw.loadProgress();
       __cw.saveProgress({ v: 1, stars: { '1': 1, '2': 0, '3': 0 }, unlocked: 1, muted: false, lastPlayedLevel: 1, savedAt: 1 });
       const main = localStorage.getItem('sanguo-beacon.progress');
-      return { newestSeq, newestTime, corruptMain, loadedStars: loaded.stars['1'], keptV2: !!(main && main.includes('"v":2')), parked: !!localStorage.getItem('sanguo-beacon.progress.v2') };
+      const parked = !!localStorage.getItem('sanguo-beacon.progress.v2');
+      localStorage.clear();
+      localStorage.setItem('sanguo-beacon.progress', '{bad');
+      localStorage.setItem('sanguo-beacon.progress.bak', 'nope');
+      localStorage.setItem('sanguo-beacon.progress.tmp', '{"v":1,"stars":1}');
+      const toast = document.getElementById('shell-toast');
+      if (toast) toast.hidden = true;
+      const wiped = __cw.loadProgress();
+      const allCorrupt = wiped.stars['1'] === 0 && !!toast && !toast.hidden && (toast.textContent || '').includes('三份存档都已损坏');
+      return { newestSeq, newestTime, corruptMain, loadedStars: loaded.stars['1'], keptV2: !!(main && main.includes('"v":2')), parked, allCorrupt };
     });
     await slots.context.close();
     const win = await openGame(browser, { width: 1280, height: 800 });
@@ -141,7 +150,7 @@ async function main() {
     && report.lose.nextDisabled && report.lose.stars['1'] === 0
     && report.defeatKeepsStars.result === 'lose' && report.defeatKeepsStars.stars === 2 && report.defeatKeepsStars.unlocked === 2;
   const throwOk = report.thrown.finished && report.thrown.title === '失败' && report.thrown.toast === '进度可能无法保存' && report.thrown.errors.length === 0;
-  const slotsOk = report.slots.newestSeq === 3 && report.slots.newestTime === 3 && report.slots.corruptMain === 3 && report.slots.keptV2 && report.slots.parked;
+  const slotsOk = report.slots.newestSeq === 3 && report.slots.newestTime === 3 && report.slots.corruptMain === 3 && report.slots.keptV2 && report.slots.parked && report.slots.allCorrupt;
   report.ok = winOk && refreshOk && bakOk && loseOk && throwOk && slotsOk;
   writeJson('save.json', report);
   console.log({ winOk, refreshOk, bakOk, loseOk, throwOk });

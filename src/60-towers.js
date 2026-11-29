@@ -5,10 +5,10 @@ const G = {
   towers: [], mons: [], men: [], arrows: [], shells: [], stuck: [], hbars: [], phase: 'shell',
 };
 const TOWER = {
-  archer: { name: 'Archer tower', short: 'Archers', icon: 'archer', cost: [70, 90, 140], range: [6.2, 6.8, 7.4], dmg: [9, 11, 14], rate: [.85, .78, .7], n: [1, 2, 3], air: true, ground: true, light: [80, 105, 140], desc: ['Fast flaming arrows.', 'Can hit flyers.'] },
-  bombard: { name: 'Bombard', short: 'Bombard', icon: 'bombard', cost: [120, 130, 190], range: [7.4, 8.0, 8.6], minRange: 2.3, dmg: [36, 60, 98], splash: [1.55, 1.8, 2.1], rate: [2.9, 2.7, 2.5], air: false, ground: true, light: [50, 62, 80], desc: ['Slow shells that burst.', 'Ground targets only.'] },
-  spire: { name: 'Storm spire', short: 'Spire', icon: 'spire', cost: [110, 120, 180], range: [5.5, 6.0, 6.5], dmg: [17, 25, 35], jumps: [3, 4, 6], rate: [2.3, 2.1, 1.9], slow: [.36, .42, .48], slowT: [1.3, 1.5, 1.7], air: true, ground: true, light: [16, 20, 26], desc: ['Chain lightning that slows.', 'Can hit flyers.'] },
-  guard: { name: 'Guard post', short: 'Guards', icon: 'guard', cost: [80, 90, 150], range: [3.4, 3.7, 4.0], n: [2, 3, 3], hp: [62, 90, 135], dmg: [7, 10, 15], rate: [7, 6, 5], air: false, ground: true, light: [55, 70, 90], desc: ['Footmen who block', 'and duel on the road.'] },
+  archer: { name: '箭楼', short: '箭楼', icon: 'archer', cost: [70, 90, 140], range: [6.2, 6.8, 7.4], dmg: [9, 11, 14], rate: [.85, .78, .7], n: [1, 2, 3], air: true, ground: true, light: [80, 105, 140], desc: ['火箭，能打空中。', '可打飞行单位。'] },
+  bombard: { name: '投石', short: '投石', icon: 'bombard', cost: [120, 130, 190], range: [7.4, 8.0, 8.6], minRange: 2.3, dmg: [36, 60, 98], splash: [1.55, 1.8, 2.1], rate: [2.9, 2.7, 2.5], air: false, ground: true, light: [50, 62, 80], desc: ['石弹落地爆炸。', '只打地面。'] },
+  spire: { name: '雷塔', short: '雷塔', icon: 'spire', cost: [110, 120, 180], range: [5.5, 6.0, 6.5], dmg: [17, 25, 35], jumps: [3, 4, 6], rate: [2.3, 2.1, 1.9], slow: [.36, .42, .48], slowT: [1.3, 1.5, 1.7], air: true, ground: true, light: [16, 20, 26], desc: ['连锁闪电并减速。', '可打飞行单位。'] },
+  guard: { name: '拒马', short: '拒马', icon: 'guard', cost: [80, 90, 150], range: [3.4, 3.7, 4.0], n: [2, 3, 3], hp: [62, 90, 135], dmg: [7, 10, 15], rate: [7, 6, 5], air: false, ground: true, light: [55, 70, 90], desc: ['步兵挡在路上', '并与敌人交战。'] },
 };
 const TOWER_KINDS = ['archer', 'bombard', 'spire', 'guard'];
 
@@ -27,28 +27,32 @@ function blueprint(kind, lvl) {
   };
   if (kind === 'archer') {
     const bH = [.25, 1.0, 1.9][lvl], H = [2.0, 2.7, 3.35][lvl], W = [.75, .85, .93][lvl], bs = [.5, .62, .8][lvl];
+    const earth = C(0xB08A5A), earthD = C(0x8A6840), woodJ = C(0x7A5230), woodJ2 = C(0x9A6C40);
+    const brick = C(0x5E6366), tile = C(0x3E4A4A), han = C(0xB22222), edge = C(0x1A1210);
+    const baseC = lvl === 2 ? brick : earth, baseD = lvl === 2 ? C(0x4A4E52) : earthD;
     piece('base', 0, S => {
-      if (lvl === 0) { S.box(1.6, .25, 1.6, 0, .125, 0, sdk, { l: L_MASON }); for (const [a, b] of corners) S.box(.3, .32, .3, a * .66, .16, b * .66, sl, { l: L_MASON }); }
+      if (lvl === 0) { S.box(1.6, .25, 1.6, 0, .125, 0, baseD, { l: L_MASON }); for (const [a, b] of corners) S.box(.3, .32, .3, a * .66, .16, b * .66, baseC, { l: L_MASON }); }
       else {
-        S.box(1.8, .3, 1.8, 0, .15, 0, sdk, { l: L_MASON });
-        S.cyl(1.02, bH - .3, 0, .3 + (bH - .3) / 2, 0, st, { n: 4, l: L_MASON, rt: .9, r: [0, PI / 4, 0] });
-        S.box(1.42, .14, 1.42, 0, bH - .04, 0, sl, { l: L_MASON });
-        S.box(.3, .5, .06, 0, .56, .71, COL.black, { jit: 0 });
-        if (lvl === 2) { for (const [a, b] of corners) for (let q = 0; q < 3; q++) S.box(.22, .2, .22, a * (.7 - q * .025), .5 + q * .5, b * (.7 - q * .025), sl, { l: L_MASON }); for (const sg of [-1, 1]) S.box(.06, .5, .12, sg * .7, 1.1, 0, COL.black, { jit: 0 }); }
+        S.box(1.8, .3, 1.8, 0, .15, 0, baseD, { l: L_MASON });
+        S.cyl(1.02, bH - .3, 0, .3 + (bH - .3) / 2, 0, baseC, { n: 4, l: L_MASON, rt: .9, r: [0, PI / 4, 0] });
+        S.box(1.42, .14, 1.42, 0, bH - .04, 0, lvl === 2 ? C(0x6A7074) : earth, { l: L_MASON });
+        S.box(.3, .5, .06, 0, .56, .71, edge, { jit: 0 });
+        if (lvl === 2) { for (const [a, b] of corners) for (let q = 0; q < 3; q++) S.box(.22, .2, .22, a * (.7 - q * .025), .5 + q * .5, b * (.7 - q * .025), brick, { l: L_MASON }); for (const sg of [-1, 1]) S.box(.06, .5, .12, sg * .7, 1.1, 0, edge, { jit: 0 }); }
       }
     });
     piece('posts', 1, S => {
-      for (const [a, b] of corners) S.seg([a * .62, bH, b * .62], [a * (W - .1), H, b * (W - .1)], .085, .075, wd, { l: L_WOOD });
+      for (const [a, b] of corners) S.seg([a * .62, bH, b * .62], [a * (W - .1), H, b * (W - .1)], .085, .075, woodJ, { l: L_WOOD });
       const ym = (bH + H) / 2, r = lerp(.62, W - .1, .5);
-      for (let k = 0; k < 4; k++) { const [a, b] = corners[k], [c, d] = corners[(k + 1) % 4]; S.seg([a * r, ym, b * r], [c * r, ym, d * r], .05, .05, w, { l: L_WOOD, n: 4 }); }
+      for (let k = 0; k < 4; k++) { const [a, b] = corners[k], [c, d] = corners[(k + 1) % 4]; S.seg([a * r, ym, b * r], [c * r, ym, d * r], .05, .05, woodJ2, { l: L_WOOD, n: 4 }); }
     });
     piece('brace', 2, S => {
-      for (let k = 0; k < 4; k++) { const [a, b] = corners[k], [c, d] = corners[(k + 1) % 4]; S.seg([a * .62, bH + .1, b * .62], [c * (W - .12), H - .15, d * (W - .12)], .035, .035, w, { l: L_WOOD, n: 4 }); S.seg([c * .62, bH + .1, d * .62], [a * (W - .12), H - .15, b * (W - .12)], .035, .035, wl, { l: L_WOOD, n: 4 }); }
+      for (let k = 0; k < 4; k++) { const [a, b] = corners[k], [c, d] = corners[(k + 1) % 4]; S.seg([a * .62, bH + .1, b * .62], [c * (W - .12), H - .15, d * (W - .12)], .035, .035, woodJ2, { l: L_WOOD, n: 4 }); S.seg([c * .62, bH + .1, d * .62], [a * (W - .12), H - .15, b * (W - .12)], .035, .035, woodJ, { l: L_WOOD, n: 4 }); }
     });
     piece('deck', 3, S => {
-      S.box(W * 2 + .16, .1, W * 2 + .16, 0, H + .05, 0, w, { l: L_WOOD }); for (const sg of [-1, 1]) S.box(W * 2 + .3, .09, .1, 0, H - .04, sg * (W - .1), wd, { l: L_WOOD });
-      for (const sg of [-1, 1]) S.box(.1, .09, W * 2 + .3, sg * (W - .1), H - .04, 0, wd, { l: L_WOOD });
-      if (lvl >= 1) for (const [a, b] of corners) S.seg([a * (W - .1), H - .55, b * (W - .1)], [a * (W + .06), H - .02, b * (W + .06)], .04, .04, wd, { l: L_WOOD, n: 4 });
+      S.box(W * 2 + .16, .1, W * 2 + .16, 0, H + .05, 0, woodJ2, { l: L_WOOD }); for (const sg of [-1, 1]) S.box(W * 2 + .3, .09, .1, 0, H - .04, sg * (W - .1), woodJ, { l: L_WOOD });
+      for (const sg of [-1, 1]) S.box(.1, .09, W * 2 + .3, sg * (W - .1), H - .04, 0, woodJ, { l: L_WOOD });
+      if (lvl >= 1) for (const [a, b] of corners) S.seg([a * (W - .1), H - .55, b * (W - .1)], [a * (W + .06), H - .02, b * (W + .06)], .04, .04, woodJ, { l: L_WOOD, n: 4 });
+      if (lvl === 2) { S.box(.62, .07, .22, .1, H + .14, -.2, woodJ, { l: L_WOOD }); S.box(.08, .08, .3, -.12, H + .18, -.2, edge, { jit: 0 }); }
     });
     piece('rail', 4, S => {
       const y0 = H + .1;
@@ -57,20 +61,31 @@ function blueprint(kind, lvl) {
         for (let j = 0; j < 5; j++) {
           if (k === 2 && (j === 1 || j === 2)) continue;
           const u = (j - 2) * W * .42, hh = (j & 1) ? .34 : .5, x = u * cs + (W + .02) * sn, z = -u * sn + (W + .02) * cs;
-          S.box(W * .4, hh, .06, x, y0 + hh / 2, z, (j & 1) ? w : wl, { l: L_WOOD, r: [0, ang, 0] });
+          S.box(W * .4, hh, .06, x, y0 + hh / 2, z, (j & 1) ? woodJ2 : woodJ, { l: L_WOOD, r: [0, ang, 0] });
         }
       }
-      for (const [a, b] of corners) S.box(.1, .66, .1, a * (W + .02), y0 + .33, b * (W + .02), wd, { l: L_WOOD });
-      if (lvl >= 1) for (const u of lvl === 2 ? [-.5, 0, .5] : [-.35, .35]) { S.cyl(.2, .04, u, y0 + .22, W + .08, lvl === 2 ? COL.ironL : COL.clothB, { n: 8, r: [HPI, 0, 0], l: lvl === 2 ? L_METAL : L_WOOD }); S.sph(.05, u, y0 + .22, W + .11, COL.ironL, { l: L_METAL, w: 5, h: 3, smooth: false }); }
-      if (lvl === 2) for (const sg of [-1, 1]) S.cyl(.2, .04, sg * (W + .08), y0 + .22, .1, COL.clothR, { n: 8, r: [0, 0, HPI], l: L_WOOD });
+      for (const [a, b] of corners) S.box(.1, .66, .1, a * (W + .02), y0 + .33, b * (W + .02), woodJ, { l: L_WOOD });
     });
     piece('ladder', 5, S => {
-      for (const sg of [-1, 1]) S.seg([sg * .17, 0, -W - .5], [sg * .17, H + .15, -W - .06], .035, .035, wd, { l: L_WOOD, n: 4 });
-      for (let y = .3; y < H; y += .34) { const u = y / (H + .15); S.box(.36, .04, .05, 0, y, lerp(-W - .5, -W - .06, u), wl, { l: L_WOOD }); }
+      for (const sg of [-1, 1]) S.seg([sg * .17, 0, -W - .5], [sg * .17, H + .15, -W - .06], .035, .035, woodJ, { l: L_WOOD, n: 4 });
+      for (let y = .3; y < H; y += .34) { const u = y / (H + .15); S.box(.36, .04, .05, 0, y, lerp(-W - .5, -W - .06, u), woodJ2, { l: L_WOOD }); }
     });
-    const bx = -W + .34, bz = -W + .36, by = H + .1 + (lvl === 2 ? .35 : 0);
-    piece('brazier', 6, S => { if (lvl === 2) S.cyl(.2, .38, bx, H + .29, bz, sdk, { n: 6, l: L_MASON }); brazier(S, bx, by, bz, bs); });
-    if (lvl >= 1) piece('flag', 7, S => { S.seg([W - .08, H + .1, -W + .08], [W - .08, H + 1.75, -W + .08], .035, .025, wd, { l: L_WOOD, n: 4 }); const T = new Soup(); clothPanel(T, { x0: 0, x1: .62, yTop: 0, len: .36, z: 0, col: COL.clothR, rng, nx: 3, ny: 2, rag: 0, sway: 1.2 }); S.merge(T, { p: [W - .06, H + 1.7, -W + .08], ao: null }); });
+    const bx = W * .12, bz = W * .55, by = H + .1 + (lvl === 2 ? .35 : 0);
+    piece('brazier', 6, S => { if (lvl === 2) S.cyl(.2, .38, bx, H + .29, bz, baseD, { n: 6, l: L_MASON }); brazier(S, bx, by, bz, bs); });
+    if (lvl >= 1) piece('flag', 7, S => {
+      const depth = lvl === 2 ? W * 1.15 : W * .95, zc = -W * .28, yR = H + .42;
+      S.box(W * 2 + .15, .06, depth, 0, yR, zc, tile, { l: L_SLATE, jit: 0 });
+      if (lvl === 2) {
+        S.box(W * 1.35, .05, depth * .62, 0, yR + .28, zc + .05, tile, { l: L_SLATE, jit: 0 });
+        for (const sg of [-1, 1]) S.box(.07, .12, .08, sg * W * .55, yR + .36, zc, C(0x6A3030), { l: L_WOOD, jit: 0 });
+      }
+      const poles = lvl === 2 ? [[W - .02, -W * .05], [-W + .28, -W * .15]] : [[W - .08, -W + .08]];
+      for (const [px, pz] of poles) {
+        S.seg([px, H + .12, pz], [px, H + 1.35, pz], .028, .02, woodJ, { l: L_WOOD, n: 4 });
+        S.box(.46, .28, .012, px + .26, H + 1.16, pz - .01, edge, { jit: 0 });
+        S.box(.4, .22, .016, px + .26, H + 1.16, pz, han, { l: L_CLOTH, jit: 0 });
+      }
+    });
     mounts.flame = [bx, by + bs * .7, bz]; mounts.flameSize = bs; mounts.top = H + 1.7;
     mounts.archers = [[[.12, H + .1, .28]], [[-.3, H + .1, .42], [.42, H + .1, .1]], [[-.35, H + .1, .5], [.5, H + .1, .3], [.25, H + .1, -.4]]][lvl];
   } else if (kind === 'bombard') {
@@ -207,7 +222,7 @@ class Tower {
     if (mt.flame2) { const p = this.w(mt.flame2, {}); this.flame2 = addFlame({ x: p.x, y: p.y, z: p.z, size: mt.flameSize, on: 0 }); }
     if (mt.lightAt) { const p = this.w(mt.lightAt, {}); this.em.x = p.x; this.em.y = p.y; this.em.z = p.z; this.em.r = .45; this.em.g = .72; this.em.b = 1; }
     this.em.I = d.light[lvl]; this.em.range = this.kind === 'archer' ? 12 : 10.5;
-    if (this.kind === 'archer') mt.archers.forEach((a, i) => this.archers.push({ l: a, yaw: this.yaw, draw: 0, cool: .4 + i * .3, e: { scale: .82, ph: 0, mv: 0, atk: -1, bow: true, draw: 0, pitch: 0, tint: [1, .9, .7], x: 0, y: 0, z: 0, yaw: 0, flash: 0 } }));
+    if (this.kind === 'archer') mt.archers.forEach((a, i) => this.archers.push({ l: a, yaw: this.yaw, draw: 0, cool: .4 + i * .3, e: { scale: .82, ph: 0, mv: 0, atk: -1, bow: true, draw: 0, pitch: 0, tint: [.7, .13, .13], x: 0, y: 0, z: 0, yaw: 0, flash: 0 } }));
     if (this.kind === 'bombard') this.makeGun();
     if (this.kind === 'spire') this.makeCrystal();
     if (this.kind === 'guard') { this.respawn = .2; }
@@ -359,6 +374,17 @@ function shootArrow(x, y, z, m, dmg, tower) {
   G.arrows.push({ x0: x, y0: y, z0: z, tx: q.x, ty: q.y, tz: q.z, t: 0, T, m, dmg, tower, x, y, z, dx: 0, dy: 0, dz: 1, arc: .25 + dist * .07, alive: true, lI: 22, lCol: 0xff9040, lx: x, ly: y, lz: z, lseed: rnd() * 9, ember: 0 });
 }
 function arrowMatrix(x, y, z, dx, dy, dz) { _tq.setFromUnitVectors(_tz, _tv.set(dx, dy, dz).normalize()); return _tm.compose(_tv.set(x, y, z), _tq, _ts.set(1, 1, 1)); }
+function drawCrewAndArrows() {
+  for (const t of G.towers) if (t.alive && t.archers) for (const a of t.archers) rigHuman(KIT.foot, SPEC.foot, a.e);
+  for (const a of G.arrows) {
+    const P = pose3(a);
+    KIT.arrow.put(arrowMatrix(P.x, P.y, P.z, a.dx || 0, a.dy || 0, a.dz || 1), 0, null);
+    const hx = P.x + (a.dx || 0) * .25, hy = P.y + (a.dy || 0) * .25, hz = P.z + (a.dz || 0) * .25;
+    FX.add.push(hx, hy, hz, .3, .3, 0, 0, 3.6, 1.9, .5, 1, 0, 0, 0, 0);
+    FX.add.push(hx, hy, hz, 1.0, 1.0, 0, 0, 1, .45, .12, .22, 2, 0, 0, 0);
+  }
+  for (const s of G.stuck) { const P = pose3(s); KIT.arrow.put(arrowMatrix(P.x, P.y - Math.max(0, .5 - s.life) * .5, P.z, s.dx, s.dy, s.dz), 0, null); }
+}
 function updateProjectiles(dt) {
   const A = G.arrows, B = G.B;
   for (let i = A.length - 1; i >= 0; i--) {

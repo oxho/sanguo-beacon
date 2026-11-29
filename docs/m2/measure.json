@@ -1,0 +1,2011 @@
+{
+  "stats": {
+    "huangjin": {
+      "triangles": 368,
+      "drawCalls": 8,
+      "parts": [
+        {
+          "name": "pelvis",
+          "tris": 24,
+          "n": 1
+        },
+        {
+          "name": "torso",
+          "tris": 36,
+          "n": 1
+        },
+        {
+          "name": "head",
+          "tris": 84,
+          "n": 1
+        },
+        {
+          "name": "uArm",
+          "tris": 12,
+          "n": 2
+        },
+        {
+          "name": "lArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "uLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "lLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "weapon",
+          "tris": 56,
+          "n": 1
+        }
+      ]
+    },
+    "skel": {
+      "triangles": 436,
+      "drawCalls": 8,
+      "parts": [
+        {
+          "name": "pelvis",
+          "tris": 24,
+          "n": 1
+        },
+        {
+          "name": "torso",
+          "tris": 72,
+          "n": 1
+        },
+        {
+          "name": "head",
+          "tris": 104,
+          "n": 1
+        },
+        {
+          "name": "uArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "lArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "uLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "lLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "weapon",
+          "tris": 44,
+          "n": 1
+        }
+      ]
+    },
+    "lvbu": {
+      "triangles": 380,
+      "drawCalls": 8,
+      "parts": [
+        {
+          "name": "pelvis",
+          "tris": 24,
+          "n": 1
+        },
+        {
+          "name": "torso",
+          "tris": 52,
+          "n": 1
+        },
+        {
+          "name": "head",
+          "tris": 104,
+          "n": 1
+        },
+        {
+          "name": "uArm",
+          "tris": 12,
+          "n": 2
+        },
+        {
+          "name": "lArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "uLeg",
+          "tris": 12,
+          "n": 2
+        },
+        {
+          "name": "lLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "weapon",
+          "tris": 56,
+          "n": 1
+        }
+      ]
+    },
+    "giant": {
+      "triangles": 890,
+      "drawCalls": 8,
+      "parts": [
+        {
+          "name": "pelvis",
+          "tris": 88,
+          "n": 1
+        },
+        {
+          "name": "torso",
+          "tris": 176,
+          "n": 1
+        },
+        {
+          "name": "head",
+          "tris": 244,
+          "n": 1
+        },
+        {
+          "name": "uArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "lArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "uLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "lLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "weapon",
+          "tris": 190,
+          "n": 1
+        }
+      ]
+    },
+    "archer": {
+      "triangles": 468,
+      "drawCalls": 8,
+      "parts": [
+        {
+          "name": "pelvis",
+          "tris": 24,
+          "n": 1
+        },
+        {
+          "name": "torso",
+          "tris": 48,
+          "n": 1
+        },
+        {
+          "name": "head",
+          "tris": 120,
+          "n": 1
+        },
+        {
+          "name": "uArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "lArm",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "uLeg",
+          "tris": 12,
+          "n": 2
+        },
+        {
+          "name": "lLeg",
+          "tris": 24,
+          "n": 2
+        },
+        {
+          "name": "weapon",
+          "tris": 108,
+          "n": 1
+        }
+      ]
+    },
+    "towers": [
+      {
+        "lvl": 0,
+        "triangles": 876,
+        "pieces": 7,
+        "drawCalls": 1
+      },
+      {
+        "lvl": 1,
+        "triangles": 1020,
+        "pieces": 8,
+        "drawCalls": 1
+      },
+      {
+        "lvl": 2,
+        "triangles": 1324,
+        "pieces": 8,
+        "drawCalls": 1
+      }
+    ]
+  },
+  "crowd": {
+    "hj": {
+      "n": 30,
+      "drawCalls": 8,
+      "triangles": 11040
+    },
+    "skel": {
+      "n": 30,
+      "drawCalls": 8,
+      "triangles": 13080
+    }
+  },
+  "battle": {
+    "frames": 24,
+    "ms": 1051.3999999994412,
+    "fps": 22.826707247491683,
+    "calls": {
+      "mean": 110,
+      "peak": 158
+    },
+    "triangles": {
+      "mean": 271879.8333333333,
+      "peak": 521011
+    },
+    "note": "SwiftShader software renderer. fps is paint+logic on this VM, not a player machine."
+  },
+  "low": {
+    "lite": 1,
+    "quality": 0.55,
+    "flame": 0.9999996619256515,
+    "light": 80,
+    "beacon": 1142.9473943875312,
+    "arrows": 1,
+    "state": "active",
+    "lvl": 0,
+    "tick": 210,
+    "luma": 55.83912944059473,
+    "battle": false
+  },
+  "hudProbe": {
+    "title": "三国烽火",
+    "han": 28,
+    "miss": 28,
+    "ink": 269,
+    "buttons": [
+      {
+        "id": "cmd",
+        "w": 108,
+        "h": 58
+      },
+      {
+        "id": "pause",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "speed",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "sound",
+        "w": 74,
+        "h": 44
+      },
+      {
+        "id": "zin",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "zout",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "id": "follow",
+        "w": 76,
+        "h": 44
+      }
+    ],
+    "dpr": 1,
+    "description": "三国烽火：放在单个 HTML 文件里的三维等距塔防。"
+  },
+  "settleText": {
+    "phase": "result",
+    "finished": true,
+    "shell": true,
+    "title": "胜利",
+    "body": "虎牢关  烽火值 20  本局★★★  最高★★★"
+  },
+  "shots": [
+    {
+      "tag": "1280x800-towers",
+      "file": "docs/m2/shots/1280x800-towers.jpg",
+      "bytes": 190481,
+      "sha256": "a4d3a9e664e3043ac0f20eb1bc29650f7b784fe0b2a019b76a9e5a93b65f65ae",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 836,
+          "y": 442,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 653,
+          "y": 418,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 434,
+          "y": 253,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 108.05802485991433,
+      "fullLuma": 65.85427469215071,
+      "yellow": 3709,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "ok": true
+    },
+    {
+      "tag": "1280x800-tower-lv1-crop",
+      "file": "docs/m2/shots/1280x800-tower-lv1-crop.jpg",
+      "bytes": 30758,
+      "sha256": "d0843766abe348805da3491d8ee0168b34e56e1dad01ac47c6ea1b749fb899cd",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 836,
+          "y": 442,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 653,
+          "y": 418,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 434,
+          "y": 253,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 108.05802485991433,
+      "fullLuma": 65.85427469215071,
+      "yellow": 3709,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "cropOf": "towers",
+      "ok": true
+    },
+    {
+      "tag": "1280x800-tower-lv2-crop",
+      "file": "docs/m2/shots/1280x800-tower-lv2-crop.jpg",
+      "bytes": 38877,
+      "sha256": "32fa9d39ff2edf5ef9971cbdfe232d64be069aa259f895fc77c9fa8ed903d56c",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 836,
+          "y": 442,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 653,
+          "y": 418,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 434,
+          "y": 253,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 108.05802485991433,
+      "fullLuma": 65.85427469215071,
+      "yellow": 3709,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "cropOf": "towers",
+      "ok": true
+    },
+    {
+      "tag": "1280x800-tower-lv3-crop",
+      "file": "docs/m2/shots/1280x800-tower-lv3-crop.jpg",
+      "bytes": 43883,
+      "sha256": "6a51b41abad0477940e23abda3864f57bd24c193ec4231018f33cd97eb66fefd",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 836,
+          "y": 442,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 653,
+          "y": 418,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 434,
+          "y": 253,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 108.05802485991433,
+      "fullLuma": 65.85427469215071,
+      "yellow": 3709,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "cropOf": "towers",
+      "ok": true
+    },
+    {
+      "tag": "1280x800-huangjin",
+      "file": "docs/m2/shots/1280x800-huangjin.jpg",
+      "bytes": 185655,
+      "sha256": "c92b442f4d1f079969caf60d661badd2002947e32f51c3f1593b1535f8aa599a",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 324,
+      "units": 8,
+      "onScreen": 8,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 656,
+          "y": 375,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 628,
+          "y": 399,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 668,
+          "y": 409,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 632,
+          "y": 425,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 667,
+          "y": 440,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 626,
+          "y": 445,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 645,
+          "y": 469,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 605,
+          "y": 461,
+          "inside": true
+        }
+      ],
+      "luma": 88.08944742081421,
+      "fullLuma": 66.01729962183677,
+      "yellow": 213,
+      "minOnScreen": 5,
+      "minYellow": 4,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1354.934899548828,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-huangjin-crop",
+      "file": "docs/m2/shots/1280x800-huangjin-crop.jpg",
+      "bytes": 16749,
+      "sha256": "960f5003b49a11d2e5f72d8dcc0e0683f38814a0605be417b66daad4fbd7f3dd",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 324,
+      "units": 8,
+      "onScreen": 8,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 656,
+          "y": 375,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 628,
+          "y": 399,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 668,
+          "y": 409,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 632,
+          "y": 425,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 667,
+          "y": 440,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 626,
+          "y": 445,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 645,
+          "y": 469,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 605,
+          "y": 461,
+          "inside": true
+        }
+      ],
+      "luma": 88.08944742081421,
+      "fullLuma": 66.01729962183677,
+      "yellow": 213,
+      "minOnScreen": 5,
+      "minYellow": 4,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1354.934899548828,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "cropOf": "huangjin",
+      "ok": true
+    },
+    {
+      "tag": "1280x800-lvbu",
+      "file": "docs/m2/shots/1280x800-lvbu.jpg",
+      "bytes": 180239,
+      "sha256": "8f840c99bd0c389ed73e9b408e6b28803819851df890953e0981120a9ae6d701",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 639,
+          "y": 363,
+          "inside": true
+        }
+      ],
+      "luma": 88.25815247058829,
+      "fullLuma": 64.51176901559876,
+      "yellow": 1212,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-lvbu-crop",
+      "file": "docs/m2/shots/1280x800-lvbu-crop.jpg",
+      "bytes": 65993,
+      "sha256": "82659035986a8bcafeef0ceab047dc8ad19bd0b88f35617565917830b61192c3",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 639,
+          "y": 363,
+          "inside": true
+        }
+      ],
+      "luma": 88.25815247058829,
+      "fullLuma": 64.51176901559876,
+      "yellow": 1212,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "cropOf": "lvbu",
+      "ok": true
+    },
+    {
+      "tag": "1280x800-huangjin-zoom",
+      "file": "docs/m2/shots/1280x800-huangjin-zoom.jpg",
+      "bytes": 179961,
+      "sha256": "8455c77a4a6ae7baf59694cf972ac722c597c9f6d2ae5bffdf560fcdacff3a8f",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 640,
+          "y": 354,
+          "inside": true
+        }
+      ],
+      "luma": 96.91293712321584,
+      "fullLuma": 79.80054188277967,
+      "yellow": 1312,
+      "minOnScreen": 1,
+      "minYellow": 4,
+      "minLuma": 14,
+      "zoom": 5.5,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-tower-lv1-zoom",
+      "file": "docs/m2/shots/1280x800-tower-lv1-zoom.jpg",
+      "bytes": 188584,
+      "sha256": "228ee8682392cc512f57f4b2edb64db96e14e3ab6c6f8dba5ff56ee8ba9e167e",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 640,
+          "y": 246,
+          "inside": true,
+          "lvl": 0
+        }
+      ],
+      "luma": 120.29366714319988,
+      "fullLuma": 85.86698202500345,
+      "yellow": 13187,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 3.4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-tower-lv2-zoom",
+      "file": "docs/m2/shots/1280x800-tower-lv2-zoom.jpg",
+      "bytes": 211541,
+      "sha256": "0793e2a18173104c1688f7b138a7f8812a6af3cc3271ea5c56e048f2b214f156",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 641,
+          "y": 229,
+          "inside": true,
+          "lvl": 1
+        }
+      ],
+      "luma": 93.10736427096424,
+      "fullLuma": 88.24340831092641,
+      "yellow": 9563,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 3.4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-tower-lv3-zoom",
+      "file": "docs/m2/shots/1280x800-tower-lv3-zoom.jpg",
+      "bytes": 169357,
+      "sha256": "2d07e52d8cc0a6bd9b35a043d15354c1b758a5d0eef06b1b4999c3e5c55ce7d4",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 640,
+          "y": 196,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 77.71481468691672,
+      "fullLuma": 72.73111376248157,
+      "yellow": 7882,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 3.4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-lvbu-zoom",
+      "file": "docs/m2/shots/1280x800-lvbu-zoom.jpg",
+      "bytes": 190409,
+      "sha256": "625ab8785f62434265e9123b1eafd2f468d477f38edfb14100daae7e53c03d33",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 640,
+          "y": 149,
+          "inside": true
+        }
+      ],
+      "luma": 85.04885453533734,
+      "fullLuma": 74.22317324842506,
+      "yellow": 18509,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "death-huangjin",
+      "file": "docs/m2/shots/death-huangjin.jpg",
+      "bytes": 183738,
+      "sha256": "4cc7668f300d7db1cc67f1c9fcba05147b1a0323a1e7753cd1acd1ee0c8aa5a7",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 336,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "death",
+          "x": 639,
+          "y": 414,
+          "inside": true
+        }
+      ],
+      "luma": 88.25428784722232,
+      "fullLuma": 65.42524764217579,
+      "yellow": 163,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1327.4516805215,
+      "phase": "play",
+      "gold": 1488,
+      "slain": 3,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "death-huangjin-crop",
+      "file": "docs/m2/shots/death-huangjin-crop.jpg",
+      "bytes": 21295,
+      "sha256": "e80ec7025e4a01a3cc9671b9a64ba240cdb904e97e6c918e5070bfc43b77ae7c",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 336,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "death",
+          "x": 639,
+          "y": 414,
+          "inside": true
+        }
+      ],
+      "luma": 88.25428784722232,
+      "fullLuma": 65.42524764217579,
+      "yellow": 163,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1327.4516805215,
+      "phase": "play",
+      "gold": 1488,
+      "slain": 3,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "death-lvbu",
+      "file": "docs/m2/shots/death-lvbu.jpg",
+      "bytes": 190712,
+      "sha256": "9407a9f0dd4080e9e8a75c840327fb116262fb23ad314570624d834842fbe8a6",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 342,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 641,
+          "y": 364,
+          "inside": true
+        }
+      ],
+      "luma": 85.71680971988813,
+      "fullLuma": 65.21741727338195,
+      "yellow": 1352,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1381.3783734485187,
+      "phase": "play",
+      "gold": 1488,
+      "slain": 3,
+      "wave": 1,
+      "spawning": true,
+      "dying": 1.6999999999999993,
+      "ok": true
+    },
+    {
+      "tag": "death-lvbu-crop",
+      "file": "docs/m2/shots/death-lvbu-crop.jpg",
+      "bytes": 69286,
+      "sha256": "6caaa0f06a7aa42095f43b891a775332057042901e0c5128adf3294635f4632c",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 342,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 641,
+          "y": 364,
+          "inside": true
+        }
+      ],
+      "luma": 85.71680971988813,
+      "fullLuma": 65.21741727338195,
+      "yellow": 1352,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1381.3783734485187,
+      "phase": "play",
+      "gold": 1488,
+      "slain": 3,
+      "wave": 1,
+      "spawning": true,
+      "dying": 1.6999999999999993,
+      "ok": true
+    },
+    {
+      "tag": "actions",
+      "file": "docs/m2/shots/actions.jpg",
+      "bytes": 164306,
+      "sha256": "97a119dfc15cbe7612892f5bff2f3954acca64ab5a22879e665e2470e637abbe",
+      "battle": true,
+      "viewport": "1280×800",
+      "tick": 332,
+      "units": 8,
+      "onScreen": 8,
+      "minOnScreen": 8,
+      "screen": [
+        {
+          "type": "黄巾 迈步",
+          "x": 646,
+          "y": 402,
+          "inside": true
+        },
+        {
+          "type": "黄巾 落步",
+          "x": 646,
+          "y": 402,
+          "inside": true
+        },
+        {
+          "type": "黄巾 抬刀",
+          "x": 646,
+          "y": 402,
+          "inside": true
+        },
+        {
+          "type": "黄巾 挥刀",
+          "x": 646,
+          "y": 402,
+          "inside": true
+        },
+        {
+          "type": "黄巾 受击",
+          "x": 646,
+          "y": 402,
+          "inside": true
+        },
+        {
+          "type": "吕布 迈步",
+          "x": 633,
+          "y": 396,
+          "inside": true
+        },
+        {
+          "type": "吕布 挥戟",
+          "x": 633,
+          "y": 396,
+          "inside": true
+        },
+        {
+          "type": "弓手 拉弓",
+          "x": 903,
+          "y": 391,
+          "inside": true
+        }
+      ],
+      "luma": 104.32315498369992,
+      "yellow": 3120,
+      "minYellow": 4,
+      "fullLuma": 0,
+      "zoom": 1,
+      "ok": true
+    },
+    {
+      "tag": "1280x800-hud",
+      "file": "docs/m2/shots/1280x800-hud.jpg",
+      "bytes": 167916,
+      "sha256": "ba4868831b1f582ec93b7feea7920ec5822ec4ca84239bc37ea2c7744effcec0",
+      "battle": false,
+      "viewport": "1280×800",
+      "tick": 342,
+      "units": 5,
+      "onScreen": 5,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 552,
+          "y": 385,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 524,
+          "y": 409,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 564,
+          "y": 419,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 528,
+          "y": 435,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 563,
+          "y": 450,
+          "inside": true
+        }
+      ],
+      "luma": 72.2444043103449,
+      "fullLuma": 65.15454001560852,
+      "yellow": 123,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1381.3783734485187,
+      "phase": "play",
+      "gold": 1488,
+      "slain": 3,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-towers",
+      "file": "docs/m2/shots/390x844-towers.jpg",
+      "bytes": 59001,
+      "sha256": "0acbf78d27f395506139201edcacb3361d9838b200b901b2a95654b9f7cec1bb",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 276,
+          "y": 492,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 200,
+          "y": 482,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 109,
+          "y": 414,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 106.84426829919853,
+      "fullLuma": 55.29156899745077,
+      "yellow": 689,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "ok": true
+    },
+    {
+      "tag": "390x844-tower-lv1-crop",
+      "file": "docs/m2/shots/390x844-tower-lv1-crop.jpg",
+      "bytes": 21245,
+      "sha256": "18e75b705f183480d8a3c748a6a5e493775c0c8dcd87a7f7248455dfffc41b5d",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 276,
+          "y": 492,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 200,
+          "y": 482,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 109,
+          "y": 414,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 106.84426829919853,
+      "fullLuma": 55.29156899745077,
+      "yellow": 689,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "cropOf": "towers",
+      "ok": true
+    },
+    {
+      "tag": "390x844-tower-lv2-crop",
+      "file": "docs/m2/shots/390x844-tower-lv2-crop.jpg",
+      "bytes": 21794,
+      "sha256": "e5a86d19651a4a2e45df591253249d7a2823e2f11fd2e3db91bb9423ba890dd2",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 276,
+          "y": 492,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 200,
+          "y": 482,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 109,
+          "y": 414,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 106.84426829919853,
+      "fullLuma": 55.29156899745077,
+      "yellow": 689,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "cropOf": "towers",
+      "ok": true
+    },
+    {
+      "tag": "390x844-tower-lv3-crop",
+      "file": "docs/m2/shots/390x844-tower-lv3-crop.jpg",
+      "bytes": 21349,
+      "sha256": "a74e94b4ab90337eb9eb068c8287adaf5a37c9c3429ed8445a068e2a10ee6a06",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 312,
+      "units": 3,
+      "onScreen": 3,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 276,
+          "y": 492,
+          "inside": true,
+          "lvl": 0
+        },
+        {
+          "type": "tower",
+          "x": 200,
+          "y": 482,
+          "inside": true,
+          "lvl": 1
+        },
+        {
+          "type": "tower",
+          "x": 109,
+          "y": 414,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 106.84426829919853,
+      "fullLuma": 55.29156899745077,
+      "yellow": 689,
+      "minOnScreen": 3,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1263.5690015627113,
+      "phase": "play",
+      "gold": 1476,
+      "slain": 1,
+      "wave": 1,
+      "spawning": true,
+      "flames": [
+        1,
+        1,
+        0.91
+      ],
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "cropOf": "towers",
+      "ok": true
+    },
+    {
+      "tag": "390x844-huangjin",
+      "file": "docs/m2/shots/390x844-huangjin.jpg",
+      "bytes": 56197,
+      "sha256": "f33edbfd983e0ababde62466a8c4b7215f6a5654b916a083d280db473a5e2f02",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 324,
+      "units": 8,
+      "onScreen": 8,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 202,
+          "y": 463,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 190,
+          "y": 473,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 207,
+          "y": 477,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 192,
+          "y": 484,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 207,
+          "y": 490,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 189,
+          "y": 492,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 197,
+          "y": 502,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 181,
+          "y": 499,
+          "inside": true
+        }
+      ],
+      "luma": 81.71748698412698,
+      "fullLuma": 55.47893446592241,
+      "yellow": 138,
+      "minOnScreen": 5,
+      "minYellow": 4,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1354.934899548828,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-huangjin-crop",
+      "file": "docs/m2/shots/390x844-huangjin-crop.jpg",
+      "bytes": 15101,
+      "sha256": "20c3689daaefa1e1093c531a305f5b05bbf9f5401ae6a995d37093256456966d",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 324,
+      "units": 8,
+      "onScreen": 8,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 202,
+          "y": 463,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 190,
+          "y": 473,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 207,
+          "y": 477,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 192,
+          "y": 484,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 207,
+          "y": 490,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 189,
+          "y": 492,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 197,
+          "y": 502,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 181,
+          "y": 499,
+          "inside": true
+        }
+      ],
+      "luma": 81.71748698412698,
+      "fullLuma": 55.47893446592241,
+      "yellow": 138,
+      "minOnScreen": 5,
+      "minYellow": 4,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1354.934899548828,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "cropOf": "huangjin",
+      "ok": true
+    },
+    {
+      "tag": "390x844-lvbu",
+      "file": "docs/m2/shots/390x844-lvbu.jpg",
+      "bytes": 61501,
+      "sha256": "5bcbb27482203c9f7e48023f8aa718ed6cebd5d3767e0fe35c1f4e63104256f6",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 194,
+          "y": 458,
+          "inside": true
+        }
+      ],
+      "luma": 83.74859444897962,
+      "fullLuma": 54.8456004131724,
+      "yellow": 206,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-lvbu-crop",
+      "file": "docs/m2/shots/390x844-lvbu-crop.jpg",
+      "bytes": 26555,
+      "sha256": "1a1b3f863de5603ce2b66aeeacb6b3496ed80a45098a10d1e122f2141ea63eac",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 194,
+          "y": 458,
+          "inside": true
+        }
+      ],
+      "luma": 83.74859444897962,
+      "fullLuma": 54.8456004131724,
+      "yellow": 206,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "cropOf": "lvbu",
+      "ok": true
+    },
+    {
+      "tag": "390x844-huangjin-zoom",
+      "file": "docs/m2/shots/390x844-huangjin-zoom.jpg",
+      "bytes": 76478,
+      "sha256": "1280cc502f3a4f3142540b3033cae41c4f4ad8dc9c1f6cdc9e67f3243d2b48bd",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 196,
+          "y": 455,
+          "inside": true
+        }
+      ],
+      "luma": 95.6370038461539,
+      "fullLuma": 73.0352805201142,
+      "yellow": 227,
+      "minOnScreen": 1,
+      "minYellow": 4,
+      "minLuma": 14,
+      "zoom": 5.5,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-tower-lv1-zoom",
+      "file": "docs/m2/shots/390x844-tower-lv1-zoom.jpg",
+      "bytes": 74635,
+      "sha256": "ca692864dbd2aefdb521bb4b1d7d8fcbbb2dd098482ac41a7398dd081d83b1d1",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 194,
+          "y": 410,
+          "inside": true,
+          "lvl": 0
+        }
+      ],
+      "luma": 122.67773391802965,
+      "fullLuma": 83.8574828095795,
+      "yellow": 2366,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 3.4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-tower-lv2-zoom",
+      "file": "docs/m2/shots/390x844-tower-lv2-zoom.jpg",
+      "bytes": 77323,
+      "sha256": "95c47e8dcb080a53750317ad0180e6147a4de363d9f94af39510f389c70eec16",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 195,
+          "y": 402,
+          "inside": true,
+          "lvl": 1
+        }
+      ],
+      "luma": 98.39743301533588,
+      "fullLuma": 74.50655967432702,
+      "yellow": 1903,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 3.4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-tower-lv3-zoom",
+      "file": "docs/m2/shots/390x844-tower-lv3-zoom.jpg",
+      "bytes": 68711,
+      "sha256": "2a718b5cbf7432181e245e8d1dc58d8a40357fc37b734d1f3ce4a2e025a3ba74",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "tower",
+          "x": 195,
+          "y": 388,
+          "inside": true,
+          "lvl": 2
+        }
+      ],
+      "luma": 89.34286210622666,
+      "fullLuma": 69.3433349617228,
+      "yellow": 2277,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 3.4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-lvbu-zoom",
+      "file": "docs/m2/shots/390x844-lvbu-zoom.jpg",
+      "bytes": 70212,
+      "sha256": "84833cea9ca8ba01dcfeef05946695c70157c1d030f736814fa0bd655633162f",
+      "battle": true,
+      "viewport": "390×844",
+      "tick": 332,
+      "units": 1,
+      "onScreen": 1,
+      "screen": [
+        {
+          "type": "giant",
+          "x": 196,
+          "y": 370,
+          "inside": true
+        }
+      ],
+      "luma": 87.7084440714339,
+      "fullLuma": 67.04174351197281,
+      "yellow": 3343,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 4,
+      "beacon": 1188.8076054080236,
+      "phase": "play",
+      "gold": 1482,
+      "slain": 2,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "390x844-hud",
+      "file": "docs/m2/shots/390x844-hud.jpg",
+      "bytes": 60691,
+      "sha256": "0217c736ba1ba89de2fa198516c3174d5d63e769e7d5651c23358137aec27326",
+      "battle": false,
+      "viewport": "390×844",
+      "tick": 342,
+      "units": 5,
+      "onScreen": 5,
+      "screen": [
+        {
+          "type": "skel",
+          "x": 158,
+          "y": 467,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 146,
+          "y": 477,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 163,
+          "y": 481,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 148,
+          "y": 488,
+          "inside": true
+        },
+        {
+          "type": "skel",
+          "x": 163,
+          "y": 494,
+          "inside": true
+        }
+      ],
+      "luma": 68.03764292929294,
+      "fullLuma": 55.43974287034611,
+      "yellow": 60,
+      "minOnScreen": 1,
+      "minYellow": 0,
+      "minLuma": 14,
+      "zoom": 1,
+      "beacon": 1381.3783734485187,
+      "phase": "play",
+      "gold": 1488,
+      "slain": 3,
+      "wave": 1,
+      "spawning": true,
+      "ok": true
+    },
+    {
+      "tag": "low-fire",
+      "file": "docs/m2/shots/low-fire.jpg",
+      "bytes": 160186,
+      "sha256": "cebec68c495893d8ee6a92fda9fcd332a11b4546101f5b4e06cbed13f7134fcd",
+      "lite": 1,
+      "quality": 0.55,
+      "flame": 0.9999996619256515,
+      "light": 80,
+      "beacon": 1142.9473943875312,
+      "arrows": 1,
+      "state": "active",
+      "lvl": 0,
+      "tick": 210,
+      "luma": 55.83912944059473,
+      "battle": false,
+      "ok": true
+    },
+    {
+      "tag": "tint-frost",
+      "file": "docs/m2/shots/tint-frost.jpg",
+      "bytes": 211526,
+      "sha256": "7f54c1976800d0f562f5524cdeb842757e5646e9bab8382eec6c85d58a81e3a9",
+      "battle": false,
+      "tick": 160,
+      "biome": "frost",
+      "viewport": "1280×800",
+      "ok": true
+    },
+    {
+      "tag": "tint-frost-390",
+      "file": "docs/m2/shots/tint-frost-390.jpg",
+      "bytes": 66140,
+      "sha256": "5d9d66b7e10c983017c6b3e652e52659462fcb36bf8b1350018337da4991b1ad",
+      "battle": false,
+      "tick": 160,
+      "biome": "frost",
+      "viewport": "390×844",
+      "ok": true
+    },
+    {
+      "tag": "tint-fen",
+      "file": "docs/m2/shots/tint-fen.jpg",
+      "bytes": 165142,
+      "sha256": "b7907b8b0a51f6a531215c632e4d0eb2cc72804a0a6443df70fdc6cdebff17a7",
+      "battle": false,
+      "tick": 160,
+      "biome": "fen",
+      "viewport": "1280×800",
+      "ok": true
+    },
+    {
+      "tag": "tint-fen-390",
+      "file": "docs/m2/shots/tint-fen-390.jpg",
+      "bytes": 52685,
+      "sha256": "68678cb70885dbf1fedf4a9fd5b3361044092610d983802856df14ae222589f5",
+      "battle": false,
+      "tick": 160,
+      "biome": "fen",
+      "viewport": "390×844",
+      "ok": true
+    },
+    {
+      "tag": "settlement-canvas",
+      "file": "docs/m2/shots/settlement-canvas.jpg",
+      "bytes": 165007,
+      "sha256": "becaee36ee3bee0546aabad16adc4984ce6a452f257ce1d35293d611c8f11196",
+      "battle": false,
+      "ok": true
+    },
+    {
+      "tag": "settlement-page",
+      "file": "docs/m2/shots/settlement-page.jpg",
+      "bytes": 69183,
+      "sha256": "2fcf183ff2152bd434109abab0eaac93d455787fd57bd5d9b292bd735ff6dbf1",
+      "battle": false
+    }
+  ],
+  "errors": [],
+  "fails": [],
+  "base": {
+    "skel": {
+      "triangles": 436,
+      "drawCalls": 8
+    },
+    "giant": {
+      "triangles": 890,
+      "drawCalls": 8
+    },
+    "towers": [
+      {
+        "lvl": 0,
+        "triangles": 876,
+        "pieces": 7
+      },
+      {
+        "lvl": 1,
+        "triangles": 1108,
+        "pieces": 8
+      },
+      {
+        "lvl": 2,
+        "triangles": 1428,
+        "pieces": 8
+      }
+    ]
+  }
+}

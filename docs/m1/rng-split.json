@@ -1,6 +1,6 @@
 {
   "combat": 33,
-  "fx": 290,
+  "fx": 326,
   "audioLocalMathRandom": 81,
   "files": [
     {
@@ -21,7 +21,7 @@
     {
       "file": "50-rig.js",
       "combat": 0,
-      "fx": 9
+      "fx": 11
     },
     {
       "file": "60-towers.js",
@@ -31,7 +31,7 @@
     {
       "file": "61-monsters.js",
       "combat": 20,
-      "fx": 96
+      "fx": 130
     },
     {
       "file": "62-game.js",
