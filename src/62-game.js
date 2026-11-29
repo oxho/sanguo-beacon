@@ -3,6 +3,50 @@ Object.assign(G, {
   press: 1, bountyMul: 1, dmgMul: 1, waveKills: 0, waveLeaks: 0, leaks: 0, leakTypes: {}, slowmo: 0, bossDown: false,
   queue: [], waveT: 0, nextIn: 0, spawning: false, bossWave: false, bossAlive: false, k: 0, phaseT: 0, banner: null, started: false, timeScale: 1, trickle: 0, clearT: 0, paused: false, speed: 1, best: 0, seen: {},
 });
+// Everything a second start on the same page must not inherit.
+// Career counters G.run and G.best are not on this list.
+// Reset:
+//   G.t            flyer sway, guard spawn window, regen clock, idle aim
+//   G.slowmo       boss death stretch of the FX clock
+//   G.phaseT       phase timer
+//   G.trickle      boss-wave extra-spawn timer
+//   G.trickleN     how many extra boss-wave packs already spawned
+//   G.clearT       boss-clear timer
+//   G.waveT        spawn-queue clock
+//   G.bossAlive    boss still on the field
+//   G.bossDown     boss already finished
+//   G.advance      endless-mode level bump
+//   G.started      battle-started latch
+//   G.timeScale    unused clock scale, pinned back to 1
+//   G.waveKills    kills counted toward the wave row
+//   G.waveLeaks    leaks counted toward the wave row
+//   G.slain        this battle's kill count
+//   G.seen         first-seen enemy tips
+//   G.hbars        leftover health-bar sprites
+//   G.renderAlpha  interpolation blend
+//   _logicAcc      via resetLogicClock(), so the next level does not inherit a partial frame
+function resetLevelState() {
+  G.t = 0;
+  G.slowmo = 0;
+  G.phaseT = 0;
+  G.trickle = 0;
+  G.trickleN = 0;
+  G.clearT = 0;
+  G.waveT = 0;
+  G.bossAlive = false;
+  G.bossDown = false;
+  G.advance = false;
+  G.started = false;
+  G.timeScale = 1;
+  G.waveKills = 0;
+  G.waveLeaks = 0;
+  G.slain = 0;
+  G.seen = {};
+  if (G.hbars) G.hbars.length = 0;
+  G.renderAlpha = null;
+  if (UI) { UI.msg = null; if (UI.tips) UI.tips.length = 0; }
+  resetLogicClock();
+}
 
 function waveNumber() { return G.level * 5 + (G.phase === 'rise' ? 1 : Math.max(1, G.k)); }
 const ROSTER = {

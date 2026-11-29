@@ -199,6 +199,7 @@ function startCampaignLevel(id: number, opt?: { seed?: number; fxSeed?: number; 
   const seed = opt && opt.seed !== undefined ? opt.seed : level.seed;
   const fxSeed = opt && opt.fxSeed !== undefined ? opt.fxSeed : seed;
   clearBattle();
+  resetLevelState();
   resetCombatRng(seed);
   resetFxRng(fxSeed >>> 0);
   const biome = BIOMES.findIndex(b => b.key === level.biome);

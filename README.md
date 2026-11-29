@@ -34,7 +34,7 @@ npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 
 ## 规则壳（M1）
 
-关卡模式的逻辑固定 30 Hz。1×/2×/3× 只是每个显示帧多跑几次 1/30 秒。Boss 阵亡后的 slowmo 只放慢镜头和特效时钟，不缩放逻辑步长。战斗随机数是 `rndB`/`rrB`，特效随机数是默认的 `rnd`/`rr`。每关开局按关卡种子重置。
+关卡模式的逻辑固定 30 Hz。1×/2×/3× 只是每个显示帧多跑几次 1/30 秒。Boss 阵亡后的 slowmo 只放慢镜头和特效时钟，不缩放逻辑步长。战斗随机数是 `rndB`/`rrB`，特效随机数是默认的 `rnd`/`rr`。每关开局按关卡种子重置，并调用 `resetLevelState()` 清掉上一局留下来的时钟：`G.t`、`G.slowmo`、`G.phaseT`、`G.trickle`、`G.trickleN`、`G.clearT`、`G.waveT`、`G.bossAlive`、`G.bossDown`、`G.advance`、`G.started`、`G.timeScale`、`G.waveKills`、`G.waveLeaks`、`G.slain`、`G.seen`、血条和半帧累加器。`G.run` 和 `G.best` 是生涯计数，不在这张清单里。同一页面里连打、点「重打」、点「下一关」的结果要和新开一个页面一致。上下文丢失的次数记在 sessionStorage；写不进去时改记 `window.name`，两次以内才会自动刷新，恢复成功约 1.5 秒后把计数清掉。
 
 ## 换皮试点（M2）
 

@@ -155,7 +155,7 @@ function initShell(): void {
   });
   document.getElementById('btn-back')?.addEventListener('click', () => showLevelSelect(G.campaign ? G.campaign.id : undefined));
   document.getElementById('btn-context-retry')?.addEventListener('click', () => {
-    try { sessionStorage.removeItem('sanguo-beacon.ctxloss'); } catch { /* reload anyway */ }
+    clearCtxRec();
     location.reload();
   });
 }
