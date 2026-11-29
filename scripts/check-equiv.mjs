@@ -50,6 +50,15 @@ function scriptsOf(html) {
   return out;
 }
 
+/** dist should be exactly the copyright header plus the baseline file. */
+function wholeFileMatch(distHtml, baselineHtml) {
+  const at = distHtml.toLowerCase().indexOf('<!doctype');
+  if (at < 0) return { ok: false, reason: 'dist has no doctype' };
+  const header = distHtml.slice(0, at);
+  const ok = distHtml === header + baselineHtml;
+  return { ok, headerBytes: Buffer.byteLength(header), at };
+}
+
 function firstDiff(a, b) {
   const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) {
@@ -71,11 +80,9 @@ function buildBaseline() {
 }
 
 function ensureDist() {
+  const run = spawnSync('npx', ['vite', 'build'], { cwd: ROOT, stdio: 'inherit' });
+  if (run.status !== 0) process.exit(run.status ?? 1);
   const file = path.join(ROOT, 'dist', 'index.html');
-  if (!fs.existsSync(file)) {
-    const run = spawnSync('npx', ['vite', 'build'], { cwd: ROOT, stdio: 'inherit' });
-    if (run.status !== 0) process.exit(run.status ?? 1);
-  }
   if (!fs.existsSync(file)) throw new Error('dist/index.html missing');
   return file;
 }
@@ -158,11 +165,7 @@ async function runScenario(browser, file, { width, height, shots, full }) {
     window.__cw.tick(1 / 60, true);
     return { state: window.__snap(), png: window.__grab() };
   });
-  let titleShot = null;
-  if (shots) {
-    titleShot = path.join(OUT_DIR, `${shots}-title-${width}x${height}.png`);
-    writePng(title.png, titleShot);
-  }
+  const titlePng = title.png;
 
   const built = await page.evaluate(() => {
     const kinds = ['archer', 'bombard', 'spire', 'guard'];
@@ -190,11 +193,7 @@ async function runScenario(browser, file, { width, height, shots, full }) {
     window.__cw.tick(1 / 60, true);
     return { extraTicks: n, state: window.__snap(), png: window.__grab() };
   });
-  let battleShot = null;
-  if (shots) {
-    battleShot = path.join(OUT_DIR, `${shots}-battle-${width}x${height}.png`);
-    writePng(battle.png, battleShot);
-  }
+  const battlePng = battle.png;
 
   let end = null;
   if (full) {
@@ -226,7 +225,9 @@ async function runScenario(browser, file, { width, height, shots, full }) {
     built: { placed: built.placed, state: built.state },
     battle: { extraTicks: battle.extraTicks, state: battle.state },
     end,
-    shots: [titleShot, battleShot].filter(Boolean),
+    titlePng,
+    battlePng,
+    shots: [],
   };
 }
 
@@ -253,6 +254,7 @@ async function main() {
 
   const origHtml = fs.readFileSync(baseline, 'utf8');
   const viteHtml = distBytes.toString('utf8');
+  const whole = wholeFileMatch(viteHtml, origHtml);
   const origScripts = scriptsOf(origHtml);
   const viteScripts = scriptsOf(viteHtml);
   const scriptDiffs = origScripts.map((src, i) => firstDiff(src, viteScripts[i] || ''));
@@ -263,7 +265,8 @@ async function main() {
 
   console.log('baseline', original);
   console.log('vite', vite);
-  console.log('scriptsIdentical', scriptsIdentical, 'pythonMatchesVite', pythonMatchesVite, 'baselineOk', baselineOk);
+  console.log('scriptsIdentical', scriptsIdentical, 'wholeFile', whole.ok, 'pythonMatchesVite', pythonMatchesVite, 'baselineOk', baselineOk);
+  if (!whole.ok) console.error('whole-file mismatch', whole);
 
   const chromeArgs = [
     '--no-sandbox',
@@ -318,24 +321,41 @@ async function main() {
   const consoleOk = runs.original1280.errors.length === 0 && runs.vite1280.errors.length === 0
     && runs.original390.errors.length === 0 && runs.vite390.errors.length === 0;
   const finished = !!(runs.original1280.end && runs.original1280.end.finished && runs.vite1280.end && runs.vite1280.end.finished);
-  const shotFiles = [
-    ...runs.original1280.shots,
-    ...runs.vite1280.shots,
-    ...runs.original390.shots,
-    ...runs.vite390.shots,
-  ];
-  const shotSha = Object.fromEntries(shotFiles.map((file) => [path.relative(ROOT, file), sha256(file)]));
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  for (const name of fs.readdirSync(OUT_DIR)) {
+    if (name.endsWith('.png')) fs.rmSync(path.join(OUT_DIR, name));
+  }
   const pngPairs = [
-    ['original-title-1280x800.png', 'vite-title-1280x800.png'],
-    ['original-battle-1280x800.png', 'vite-battle-1280x800.png'],
-    ['original-title-390x844.png', 'vite-title-390x844.png'],
-    ['original-battle-390x844.png', 'vite-battle-390x844.png'],
+    ['title-1280x800.png', runs.original1280.titlePng, runs.vite1280.titlePng],
+    ['battle-1280x800.png', runs.original1280.battlePng, runs.vite1280.battlePng],
+    ['title-390x844.png', runs.original390.titlePng, runs.vite390.titlePng],
+    ['battle-390x844.png', runs.original390.battlePng, runs.vite390.battlePng],
   ];
-  const pngIdentical = Object.fromEntries(pngPairs.map(([a, b]) => {
-    const key = (name) => shotSha[path.join('docs', 'm0', name)];
-    return [`${a} == ${b}`, key(a) === key(b) && !!key(a)];
-  }));
-  const pngOk = pngPairs.length === 4 && Object.values(pngIdentical).every(Boolean);
+  const shotSha = {};
+  const pngIdentical = {};
+  const shotFiles = [];
+  let pngOk = true;
+  for (const [name, aUrl, bUrl] of pngPairs) {
+    const aBuf = Buffer.from(String(aUrl).slice(String(aUrl).indexOf(',') + 1), 'base64');
+    const bBuf = Buffer.from(String(bUrl).slice(String(bUrl).indexOf(',') + 1), 'base64');
+    const ha = crypto.createHash('sha256').update(aBuf).digest('hex');
+    const hb = crypto.createHash('sha256').update(bBuf).digest('hex');
+    const samePng = ha === hb && aBuf.length > 0;
+    pngIdentical[name] = samePng;
+    shotSha['original/' + name] = ha;
+    shotSha['vite/' + name] = hb;
+    if (!samePng) {
+      pngOk = false;
+      const origName = 'original-' + name;
+      const viteName = 'vite-' + name;
+      fs.writeFileSync(path.join(OUT_DIR, origName), aBuf);
+      fs.writeFileSync(path.join(OUT_DIR, viteName), bBuf);
+      shotFiles.push('docs/m0/' + origName, 'docs/m0/' + viteName);
+    } else {
+      fs.writeFileSync(path.join(OUT_DIR, name), aBuf);
+      shotFiles.push('docs/m0/' + name);
+    }
+  }
 
   const report = {
     baselineCommit: BASE,
@@ -347,6 +367,8 @@ async function main() {
     vite: { ...vite, file: 'dist/index.html' },
     budget: { rawMax: RAW_BUDGET, gzip9Max: GZIP_BUDGET, rawOk: vite.bytes <= RAW_BUDGET, gzipOk: vite.gzip9 <= GZIP_BUDGET },
     baselineOk,
+    wholeFileIdentical: whole.ok,
+    headerBytes: whole.headerBytes,
     scriptsIdentical,
     scriptDiffs: scriptDiffs.map((d) => d && { at: d.at, aLen: d.aLen, bLen: d.bLen }),
     pythonMatchesVite,
@@ -364,6 +386,7 @@ async function main() {
     pngIdentical,
     checks: {
       baselineBuild: verdict(baselineOk),
+      wholeFile: verdict(whole.ok),
       sizeBudget: verdict(sizeOk),
       scriptBytes: verdict(scriptsIdentical),
       pythonEqualsVite: verdict(pythonMatchesVite),
@@ -378,7 +401,7 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUT_DIR, 'equiv-report.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report.checks, null, 2));
-  const failed = Object.values(report.checks).some((v) => v === '失败') || !baselineOk || !scriptsIdentical || !statesOk || !consoleOk || !pngOk;
+  const failed = Object.values(report.checks).some((v) => v === '失败') || !baselineOk || !whole.ok || !scriptsIdentical || !statesOk || !consoleOk || !pngOk;
   if (failed) process.exit(1);
 }
 

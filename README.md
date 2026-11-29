@@ -16,7 +16,7 @@
 
 ## 环境
 
-Node.js 22 或更新。生产包不需要网络：三个脚本和 three.js 都在同一个 HTML 里。
+Node.js 22 或更新。生产包不需要网络：页面里是两段内联脚本（three.js 和游戏）加在同一个 HTML 里。
 
 ```bash
 npm ci
@@ -24,7 +24,7 @@ npm run dev      # http://localhost:5173 ，改完 src 后刷新页面
 npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 ```
 
-用浏览器直接打开 `dist/index.html`（`file://`）即可玩。本仓库不发布 GitHub Pages，也没有部署脚本。
+用浏览器直接打开 `dist/index.html`（`file://`）即可玩。网页托管方式（GitHub Pages 或只发 zip）待定，本仓库没有部署脚本。
 
 `tools/build.py` 仍按原作方式拼接 `src/shell.html`。在当前源码上它应和 `npm run build` 写出同一份 HTML（根目录的 `index.html` 只是这条兼容路径的产物，正式产物是 `dist/index.html`）。
 

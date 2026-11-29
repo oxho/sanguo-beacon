@@ -23,6 +23,8 @@
     "gzipOk": true
   },
   "baselineOk": true,
+  "wholeFileIdentical": true,
+  "headerBytes": 148,
   "scriptsIdentical": true,
   "scriptDiffs": [
     null,
@@ -87,33 +89,30 @@
     "finished": true
   },
   "screenshots": [
-    "docs/m0/original-title-1280x800.png",
-    "docs/m0/original-battle-1280x800.png",
-    "docs/m0/vite-title-1280x800.png",
-    "docs/m0/vite-battle-1280x800.png",
-    "docs/m0/original-title-390x844.png",
-    "docs/m0/original-battle-390x844.png",
-    "docs/m0/vite-title-390x844.png",
-    "docs/m0/vite-battle-390x844.png"
+    "docs/m0/title-1280x800.png",
+    "docs/m0/battle-1280x800.png",
+    "docs/m0/title-390x844.png",
+    "docs/m0/battle-390x844.png"
   ],
   "screenshotSha256": {
-    "docs/m0/original-title-1280x800.png": "d9e6d5e99a981812199a673f99ed696cfb963ada9b0000af040123fd799721ab",
-    "docs/m0/original-battle-1280x800.png": "adc3605911950895a7efca511c364e0ce8d598e8f08ac185ca497dd6e0061dac",
-    "docs/m0/vite-title-1280x800.png": "d9e6d5e99a981812199a673f99ed696cfb963ada9b0000af040123fd799721ab",
-    "docs/m0/vite-battle-1280x800.png": "adc3605911950895a7efca511c364e0ce8d598e8f08ac185ca497dd6e0061dac",
-    "docs/m0/original-title-390x844.png": "ffeb8fb4c7a53bc8bdd8a8d3b1aba57f43ad809194006d2fb282edab6dd4cbe9",
-    "docs/m0/original-battle-390x844.png": "fa4e021024b89aad6d1d50c02be922c0f406a7f72f0f18d346087a15b22761ea",
-    "docs/m0/vite-title-390x844.png": "ffeb8fb4c7a53bc8bdd8a8d3b1aba57f43ad809194006d2fb282edab6dd4cbe9",
-    "docs/m0/vite-battle-390x844.png": "fa4e021024b89aad6d1d50c02be922c0f406a7f72f0f18d346087a15b22761ea"
+    "original/title-1280x800.png": "d9e6d5e99a981812199a673f99ed696cfb963ada9b0000af040123fd799721ab",
+    "vite/title-1280x800.png": "d9e6d5e99a981812199a673f99ed696cfb963ada9b0000af040123fd799721ab",
+    "original/battle-1280x800.png": "adc3605911950895a7efca511c364e0ce8d598e8f08ac185ca497dd6e0061dac",
+    "vite/battle-1280x800.png": "adc3605911950895a7efca511c364e0ce8d598e8f08ac185ca497dd6e0061dac",
+    "original/title-390x844.png": "ffeb8fb4c7a53bc8bdd8a8d3b1aba57f43ad809194006d2fb282edab6dd4cbe9",
+    "vite/title-390x844.png": "ffeb8fb4c7a53bc8bdd8a8d3b1aba57f43ad809194006d2fb282edab6dd4cbe9",
+    "original/battle-390x844.png": "fa4e021024b89aad6d1d50c02be922c0f406a7f72f0f18d346087a15b22761ea",
+    "vite/battle-390x844.png": "fa4e021024b89aad6d1d50c02be922c0f406a7f72f0f18d346087a15b22761ea"
   },
   "pngIdentical": {
-    "original-title-1280x800.png == vite-title-1280x800.png": true,
-    "original-battle-1280x800.png == vite-battle-1280x800.png": true,
-    "original-title-390x844.png == vite-title-390x844.png": true,
-    "original-battle-390x844.png == vite-battle-390x844.png": true
+    "title-1280x800.png": true,
+    "battle-1280x800.png": true,
+    "title-390x844.png": true,
+    "battle-390x844.png": true
   },
   "checks": {
     "baselineBuild": "已验证",
+    "wholeFile": "已验证",
     "sizeBudget": "已验证",
     "scriptBytes": "已验证",
     "pythonEqualsVite": "已验证",
