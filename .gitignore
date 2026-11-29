@@ -3,3 +3,5 @@ tools/shots/
 *.video.mp4
 *.wav
 clips/
+node_modules/
+dist/

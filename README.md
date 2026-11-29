@@ -1,149 +1,49 @@
-# Cinderwatch
+# 三国烽火
 
-A self-playing 3D isometric tower defense in a single HTML file.
+网页试玩版的工程底座（M0）。这一版只把改造基底收成 Vite + TypeScript，并打出一份可直接打开的单 HTML。玩法、数值和渲染仍是原作，没有固定步长、关卡结算或中文界面。
 
-A handful of firelit towers hold the great beacon of a ruined keep against endless columns of monsters, across five lands from a dark mountain pass to a snowfield, a bog, a lava scar and a desert at dusk. An AI commander plays from the moment the page loads, and you can take over at any time.
+## 来源与许可证
 
-**[Play it in your browser](https://kevintngo.github.io/cinderwatch/)** · [Watch 20 seconds of gameplay](https://kevintngo.github.io/cinderwatch/media/gameplay-20s.mp4)
+基于 [kevintngo/cinderwatch](https://github.com/kevintngo/cinderwatch) 提交 [`6640b81286df8b1fd2e5a745b48211c4a9323f83`](https://github.com/kevintngo/cinderwatch/commit/6640b81286df8b1fd2e5a745b48211c4a9323f83)（MIT）改造。
 
-![A bone giant falls apart between the towers](media/screenshot.jpg)
+- 原作代码：MIT，`Copyright (c) 2026 kevintngo`，全文见 [LICENSE](LICENSE)。
+- 本作改动：同一份 MIT 下增加 `Copyright (c) 2026 oxho`。
+- 运行时内联 [three.js](https://threejs.org) **r170**（MIT），许可证全文在 [vendor/LICENSE-three.txt](vendor/LICENSE-three.txt)。
 
-## What is in it
+`media/` 里的预览视频 `media/gameplay-20s.mp4` 和同目录截图都是**原作画面**。
 
-- **Four towers, three levels each**, raised piece by piece inside scaffolding: archer tower, bombard, storm spire and guard post.
-- **Twenty kinds of monster**, each with its own model and trick. Skeletons, giant rats, slimes that split, shield-bearing knights and bats are joined by:
-  - ghouls that run faster as they are hurt, dire wolves, and cave spiders and scarabs that slip past the guards
-  - sappers whose powder keg blows up friend and foe, and wraiths that arrows and swords pass through while they fade
-  - war drummers that speed up everything near them, and necromancers that raise more skeletons
-  - bog toads, mummies that burst into scarabs, and brood mothers that burst into spiders
-  - trolls that heal, stone golems that shrug off arrows, and gargoyles and glowing wisps in the air
-- **A boss on every fifth wave, one per land**: the Bone Giant, the Frost Jotun that freezes towers, the Brood Queen, the Magma Colossus and the Buried King, with the Ogre waiting on a second visit to Ashen Pass. Each land also favors its own monsters, and tints some of them to match.
-- **Battlefields that rebuild themselves.** After each boss the slab crumbles away and a new one, with a different road, assembles out of the dark.
-- **Five lands.** Each new battlefield is in the next one: Ashen Pass, Frostfall (snow, a frozen stream and falling snow), Mirefen (bog pools, willows, glowing mushrooms and fireflies), Emberscar (a lava river, charred trees and ash) and Duskmesa (dunes, palms and an oasis). A page opened without a seed starts in a random one.
-- **Light as the main character.** A flickering beacon, a brazier on every tower, flaming arrows, cannon flashes and chain lightning, with moving shadows.
-- **A miniature look.** The scene is drawn at about half resolution, then given an ordered dither, a depth-aware tilt-shift blur, a vignette and film grain.
-- **No asset files.** Every model, texture and sound is generated in code.
-- **Small comforts.** The first time each monster appears, a line says what it does. Tower menus show what the next level brings. The wave plate shows the gold for calling a wave early. Your best wave and your mute setting are remembered.
+打好的 `dist/index.html` 文件头有一段 HTML 注释，写明上述两行版权、three.js r170 和 `SPDX-License-Identifier: MIT`。
 
-![Frostfall, Mirefen, Emberscar and Duskmesa](media/biomes.jpg)
+## 环境
 
-![The battlefield breaking apart](media/crumble.jpg)
-
-## Controls
-
-The game needs no input. Your first command puts you in charge, and the AI commander stays out until you hand the battle back.
-
-| Input | Action |
-| --- | --- |
-| Hover a pad or tower | Highlight it and show its range |
-| Click or tap an empty pad | Open the build menu |
-| Click or tap a tower | Upgrade or sell |
-| `1` to `4` | Pick a tower kind |
-| `U` | Upgrade the hovered or selected tower |
-| `X` | Sell the selected tower (press twice, or click Sell twice, to confirm) |
-| `Space` | Call the next wave early |
-| `C`, or click the commander plate | Hand command back to the AI, or take it |
-| `M` | Mute (remembered for next time) |
-| `P` | Pause; you can still look around and build |
-| `Tab` | Game speed: 1x, 2x, 3x |
-| Mouse wheel or trackpad pinch | Zoom toward the pointer |
-| `+` and `-`, or the buttons in the corner | Zoom in and out |
-| Drag the ground, arrow keys or `W` `A` `S` `D` | Move the view |
-| Double-click the ground | Zoom in there; again to zoom back out |
-| `F`, `0`, or the Follow the fight button | Hand the view back to the camera |
-| `Esc` | Close the menu |
-| Gamepad | Stick or D-pad selects a pad, A opens and confirms, B closes, X upgrades, Y calls the next wave |
-
-Browsers keep audio off until a gesture, so the first click, tap or key press turns the sound on.
-
-### On a phone or tablet
-
-The game plays in portrait and in landscape, and follows the screen when it turns.
-
-| Touch | Action |
-| --- | --- |
-| Tap an empty pad | Open the build menu |
-| Tap a tower in the menu | Show what it does and its range; tap it again to build |
-| Tap a built tower | Upgrade, or sell (sell asks for a second tap) |
-| Tap the wave plate | Call the next wave early |
-| Tap the commander plate | Hand command back to the AI, or take it |
-| Drag | Move the view |
-| Pinch, or the + and - buttons | Zoom, out to the whole battlefield |
-| Double-tap the ground | Zoom in there; again to zoom back out |
-| Follow the fight | Hand the view back to the camera |
-| The buttons along the bottom | Pause, game speed, sound, zoom and, where the browser allows it, full screen |
-
-The layout keeps clear of notches and home indicators, buttons are sized for fingers, the screen is asked to stay awake while the game is open, and sound stops when the page is in the background. Added to the home screen, it opens full screen.
-
-The browser's own double-tap and pinch zoom are turned off on the page, so the view can never get stuck zoomed in; zooming is done by the game, and every way in has a way back out.
-
-Touch was tested with Chrome's phone emulation, not on real phones. Gamepad input has not been tested on real hardware.
-
-## Run it
-
-Open `index.html`. It works from `file://` with no server, no build step and no network.
-
-## Build it
+Node.js 22 或更新。生产包不需要网络：页面里是两段内联脚本（three.js 和游戏）加在同一个 HTML 里。
 
 ```bash
-python3 tools/build.py
+npm ci
+npm run dev      # http://localhost:5173 ，改完 src 后刷新页面
+npm run build    # 类型检查 + dist/index.html + 文件头署名检查
 ```
 
-This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
+用浏览器直接打开 `dist/index.html`（`file://`）即可玩。网页托管方式（GitHub Pages 或只发 zip）待定，本仓库没有部署脚本。
 
-## Layout
+`tools/build.py` 仍按原作方式拼接 `src/shell.html`。在当前源码上它应和 `npm run build` 写出同一份 HTML（根目录的 `index.html` 只是这条兼容路径的产物，正式产物是 `dist/index.html`）。
 
-| Path | Contents |
-| --- | --- |
-| `index.html` | The built game |
-| `src/00-util.js` | Math, random numbers, noise |
-| `src/10-gfx.js` | Procedural textures, the lit material, the geometry builder |
-| `src/20-post.js` | Renderer and post-processing |
-| `src/29-biome.js` | The five lands: palettes, light, weather and water settings |
-| `src/30-layout.js`, `31-terrain.js`, `32-props.js`, `33-flora.js` | Road, stream and pad layout, terrain, scenery, plants and props of each land |
-| `src/40-fx.js`, `41-weather.js` | Lights, particles, lightning, decals, snow, ash, dust and fireflies |
-| `src/50-rig.js`, `51-bestiary.js` | Characters built from instanced parts, debris, the models of the later monsters |
-| `src/60-towers.js`, `61-monsters.js`, `62-game.js` | Towers, monsters and the crowd, waves and the AI commander |
-| `src/70-pixelfont.js`, `72-ui.js` | Pixel font, HUD, menus, input |
-| `src/80-audio.js` | Synthesized sound |
-| `src/90-main.js` | Camera and main loop |
-| `tools/` | Build script and test tools |
+## 源码怎么放
 
-## Development tools
+`src/*.js` 保持原作的经典脚本，按文件名顺序拼进同一个 `'use strict'` 函数，互相看得见彼此的顶层名字。M0 不把它们拆成 ES module，以免改动词法作用域和玩法。TypeScript 用在构建侧：`vite.config.ts`、`scripts/assemble.ts`、`src/entry.ts`。`tsconfig.json` 开了 `allowJs`，游戏脚本先不逐个收紧类型。
 
-Both tools drive headless Chrome and need Node 22 or newer. Set `CHROME` if Chrome is not in the default macOS location, and `FFMPEG` if `ffmpeg` is not on your path.
+## 核对
 
 ```bash
-node tools/cdp.js "seed=4&ff=30" wait:2000 shot:battle eval:"__cw.G.lives"
+npm run check:repro    # 连续两次干净构建，SHA-256 必须相同
+node scripts/check-equiv.mjs
 ```
 
-`cdp.js` runs the game in real time and accepts `wait`, `shot`, `eval`, `click`, `move` and `key` steps. Screenshots go to `tools/shots/`. With `MOBILE=1` (and `DPR=3` for a phone's pixel density) it emulates a touch screen of the given size and also accepts `tap`, `drag`, `pinch`, `rotate` and `safe` steps:
+`scripts/check-equiv.mjs` 优先用本机 Google Chrome，没有就用 Playwright 自带的 Chromium。它会：
 
-```bash
-MOBILE=1 DPR=3 node tools/cdp.js "seed=4" 390,844 wait:2000 tap:195,500 shot:phone rotate:844,390 shot:phone-wide
-```
+1. 用基线提交里的 `tools/build.py` 打出原版 `index.html`（应为 1,110,764 字节，git blob `77b7d9db…`）。
+2. 对比原版和 `dist/index.html` 的原始字节、`gzip -9` 字节（预算 ≤ 2 MB / ≤ 600 KB），以及两边 `<script>` 正文是否一致。
+3. 用本机 Chrome（Playwright，`file://`）把两份产物都打开。无控制台 error；以 `#seed=4&manual=1&noscale=1` 进入，用原作的 `__cw.tick(1/60)` 固定步长（与 `tools/record.js` 相同）放塔、打到一局结束，对比波次、金币、烽火值（`lives`）和胜负。
+4. 把标题出现时和战斗中的画面写到 `docs/m0/`（390×844 与 1280×800，两版各一组）。
 
-```bash
-node tools/record.js scan 4 200
-node tools/record.js capture 4 5130-5490,9870-10230 out.mp4
-```
-
-`record.js` steps the game at a fixed 1/60 s, so a seed always replays the same way. `scan` logs what happens when, `stills` saves frames, and `capture` writes a video of the given frame ranges with the game's own audio.
-
-URL flags, for example `index.html#seed=4&fps=1`:
-
-| Flag | Effect |
-| --- | --- |
-| `seed=N` | Fix the battlefield and the run (starts in Ashen Pass) |
-| `biome=NAME` | Start in `ashen`, `frost`, `fen`, `ember` or `dunes` |
-| `level=N`, `k=N` | Start at a later battlefield or wave |
-| `ff=S` | Fast-forward S seconds before the first frame |
-| `fps=1` | Show frame rate and draw calls |
-| `nodof=1` | Turn off the tilt-shift blur |
-| `noscale=1` | Turn off automatic resolution scaling |
-| `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
-| `manual=1` | Do not start the loop (used by `record.js`) |
-
-## License
-
-[MIT](LICENSE). The build includes [three.js](https://threejs.org) r170, also MIT ([notice](vendor/LICENSE-three.txt)).
+原作正式循环是变步长，而且战斗和特效共用一个 RNG。墙钟下的 `requestAnimationFrame` 不能逐帧对齐。上面的对比是**同一份固定步长操作脚本**下的状态，不是随便打开页面的墙钟轨迹。

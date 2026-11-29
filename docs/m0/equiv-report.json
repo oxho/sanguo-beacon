@@ -1,0 +1,125 @@
+{
+  "baselineCommit": "6640b81286df8b1fd2e5a745b48211c4a9323f83",
+  "timestep": "正式循环仍是变步长，战斗与特效共用 rnd。本脚本两边都用 __cw.tick(1/60)（同 tools/record.js），对比的是同一固定步长操作脚本，不是墙钟 rAF 逐帧。",
+  "playScript": "URL #seed=4&manual=1&noscale=1。标题画面是 tick(1/60) 120 次后的一帧。然后对空塔位依次 __cw.build(archer, bombard, spire, guard)（该钩子加 999 金并 step(1/30)×90，用来走完脚手架）。再 tick 到有可见敌人时截战斗画面。1280×800 继续 tick 到 phase 为 clear、defeat、crumble 或 rise。",
+  "original": {
+    "file": "baseline index.html from tools/build.py",
+    "bytes": 1110764,
+    "sha256": "6321873c387fd2844c6b4d310ecd321bbc5fea3c4f9887aea0acc5c8211ad40d",
+    "gzip9": 295866,
+    "gitBlob": "77b7d9db963a2f3cdf3475be5afac0fec4a41a27"
+  },
+  "vite": {
+    "file": "dist/index.html",
+    "bytes": 1110912,
+    "sha256": "072cae23d485dcec33205259d40d482769e465f3ebe9b160eb1ef52205174c99",
+    "gzip9": 295915,
+    "gitBlob": "6a3e1013ffcb190eef05a5ca8619af9b94134ed3"
+  },
+  "budget": {
+    "rawMax": 2097152,
+    "gzip9Max": 614400,
+    "rawOk": true,
+    "gzipOk": true
+  },
+  "baselineOk": true,
+  "wholeFileIdentical": true,
+  "headerBytes": 148,
+  "scriptsIdentical": true,
+  "scriptDiffs": [
+    null,
+    null
+  ],
+  "pythonMatchesVite": true,
+  "consoleErrors": {
+    "original1280": [],
+    "vite1280": [],
+    "original390": [],
+    "vite390": []
+  },
+  "stateMatch": {
+    "title1280": true,
+    "built1280": true,
+    "battle1280": true,
+    "end1280": true,
+    "title390": true,
+    "built390": true,
+    "battle390": true
+  },
+  "originalEnd": {
+    "ticks": 9600,
+    "state": {
+      "phase": "rise",
+      "k": 5,
+      "level": 1,
+      "gold": 694,
+      "lives": 20,
+      "leaks": 0,
+      "press": 2.192448035699999,
+      "t": 170.18933333336062,
+      "towers": "",
+      "towerN": 0,
+      "monN": 0,
+      "boss": false,
+      "best": 5,
+      "spawning": false,
+      "bossWave": true
+    },
+    "finished": true
+  },
+  "viteEnd": {
+    "ticks": 9600,
+    "state": {
+      "phase": "rise",
+      "k": 5,
+      "level": 1,
+      "gold": 694,
+      "lives": 20,
+      "leaks": 0,
+      "press": 2.192448035699999,
+      "t": 170.18933333336062,
+      "towers": "",
+      "towerN": 0,
+      "monN": 0,
+      "boss": false,
+      "best": 5,
+      "spawning": false,
+      "bossWave": true
+    },
+    "finished": true
+  },
+  "screenshots": [
+    "docs/m0/title-1280x800.png",
+    "docs/m0/battle-1280x800.png",
+    "docs/m0/title-390x844.png",
+    "docs/m0/battle-390x844.png"
+  ],
+  "screenshotSha256": {
+    "original/title-1280x800.png": "d9e6d5e99a981812199a673f99ed696cfb963ada9b0000af040123fd799721ab",
+    "vite/title-1280x800.png": "d9e6d5e99a981812199a673f99ed696cfb963ada9b0000af040123fd799721ab",
+    "original/battle-1280x800.png": "adc3605911950895a7efca511c364e0ce8d598e8f08ac185ca497dd6e0061dac",
+    "vite/battle-1280x800.png": "adc3605911950895a7efca511c364e0ce8d598e8f08ac185ca497dd6e0061dac",
+    "original/title-390x844.png": "ffeb8fb4c7a53bc8bdd8a8d3b1aba57f43ad809194006d2fb282edab6dd4cbe9",
+    "vite/title-390x844.png": "ffeb8fb4c7a53bc8bdd8a8d3b1aba57f43ad809194006d2fb282edab6dd4cbe9",
+    "original/battle-390x844.png": "fa4e021024b89aad6d1d50c02be922c0f406a7f72f0f18d346087a15b22761ea",
+    "vite/battle-390x844.png": "fa4e021024b89aad6d1d50c02be922c0f406a7f72f0f18d346087a15b22761ea"
+  },
+  "pngIdentical": {
+    "title-1280x800.png": true,
+    "battle-1280x800.png": true,
+    "title-390x844.png": true,
+    "battle-390x844.png": true
+  },
+  "checks": {
+    "baselineBuild": "已验证",
+    "wholeFile": "已验证",
+    "sizeBudget": "已验证",
+    "scriptBytes": "已验证",
+    "pythonEqualsVite": "已验证",
+    "console": "已验证",
+    "placedTowers": "已验证",
+    "waves": "已验证",
+    "endState": "已验证",
+    "screenshots": "已验证"
+  }
+}
